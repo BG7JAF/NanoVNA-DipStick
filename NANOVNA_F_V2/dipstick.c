@@ -311,6 +311,14 @@ static bool sweep(bool break_on_operation) {
                                              {cal_data[2][i][0], cal_data[2][i][1]}}, sizeof c);
       else cal_interpolate(f, c);
       apply_error_term(d, c);
+#if defined(DT_FV2_REVC) && !defined(DT_F1)
+      // Rev.C: the raw reading comes out with its phase mirrored (issue #116: an open stub read
+      // inductive, the Smith trace turned the wrong way, Cable Check read 0.00 m). The three
+      // calibration parts are all on the real axis, so a calibration taken from mirrored readings
+      // gives the mirror image of the true reflection: turn it back here. Raw and saved calibration
+      // data are left as they are, so calibrations taken with earlier builds stay good.
+      d[1] = -d[1];
+#endif
     }
     measured[0][i][0] = d[0]; measured[0][i][1] = d[1];
     if ((i & 15) == 0) (void)now_ms();
@@ -679,7 +687,7 @@ int main(void) {
     config._brightness = 100;
     DT_CFG_FLAGS_RAW &= (uint8_t)~0x01;     // DT_FLAG_ROT_ALT: screen the usual way up
     text(LCD_W / 2, 440, &dt_font_body, C_ACCENT, C_BG, 1, "Safe start");
-    text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, "Full brightness, screen upright, USB off.");
+    text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, "Full brightness, screen upright.");
     text(LCD_W / 2, 492, &dt_font_body, C_MUTED, C_BG, 1, "Let go of the key.");
     for (int n = 0; n < 1000 && (buttons() & BTN_LEFT); n++) delay_ms(10);
     delay_ms(1500);
