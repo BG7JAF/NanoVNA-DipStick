@@ -412,10 +412,20 @@ int rf_init(void) {
   };
   for (unsigned i = 0; i < sizeof out / sizeof out[0]; i++) { PIN_LO(out[i].port, out[i].pin); pin_mode(out[i].port, out[i].pin, out[i].mode); }
   /* four more lines the original firmware drives; held at the levels it leaves them at */
-  PIN_HI(GPIOB, 7);  pin_mode(GPIOB, 7, PM_OUT2);
+  PIN_LO(GPIOB, 7);  pin_mode(GPIOB, 7, PM_OUT2);
   PIN_LO(GPIOC, 5);  pin_mode(GPIOC, 5, PM_OUT2);
   PIN_LO(GPIOC, 12); pin_mode(GPIOC, 12, PM_OUT2);
   PIN_HI(GPIOC, 10); pin_mode(GPIOC, 10, PM_OUT50);
+  /* SPI2 external chip: CS PB12 high, reset PA9 pulse, RDY PD12 input, SCK/MOSI low */
+  PIN_HI(GPIOB, 12); pin_mode(GPIOB, 12, PM_OUT50);
+  PIN_HI(GPIOA, 9);  pin_mode(GPIOA, 9, PM_OUT50);
+  pin_mode(GPIOD, 12, PM_IN);
+  PIN_LO(GPIOB, 13); pin_mode(GPIOB, 13, PM_OUT2);
+  pin_mode(GPIOB, 14, PM_IN);
+  PIN_LO(GPIOB, 15); pin_mode(GPIOB, 15, PM_OUT2);
+  delay_ms(10);
+  PIN_LO(GPIOA, 9); delay_ms(10);
+  PIN_HI(GPIOA, 9); delay_ms(10);
   /* I2C lines idle high, open drain */
   SCL_H(); SDA_H(); pin_mode(GPIOB, 8, PM_OD50); pin_mode(GPIOB, 9, PM_OD50);
   delay_ms(20);
