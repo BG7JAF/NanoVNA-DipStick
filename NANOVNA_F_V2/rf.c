@@ -36,7 +36,11 @@
 #define DMA_CMAR1  REG(0x40020014)
 
 #define XTAL     24000000u
+#ifdef DT_FV2_REVC
+#define IF_HZ    12000u          /* stock Rev.C: 300 kS/s / 25 samples = 12 kHz */
+#else
 #define IF_HZ    150000u
+#endif
 #define LF_LIMIT 135000000u      /* below this the Si5351 is the source */
 
 /* ---------------- Si5351 over bit-banged I2C ---------------- */
@@ -151,9 +155,8 @@ static void si_set(uint32_t freq) {
 }
 
 #ifdef DT_FV2_REVC
-/* ---------------- Rev.C: the two synthesizers have the ADF4351 register set ----------------
+/* ---------------- Rev.C: the two synthesizers have the ADF4350 register set ----------------
    Same pins: SEN is the chip's latch (LE). Six 32-bit registers, the low 3 bits are the address. */
-#define SYN_STEP 15000u                             /* tuning step of the VCO: 24 MHz / 1600 */
 static void syn_write(int n, uint32_t val) {
   int le = n ? 6 : 2, sck = n ? 5 : 4, sdi = 3;
   enum { T = 20 };                                  /* about 0.5 us a half clock */
@@ -163,25 +166,64 @@ static void syn_write(int n, uint32_t val) {
   }
   spin(T); PIN_HI(GPIOE, le); spin(T); PIN_LO(GPIOE, le);
 }
+static void syn_chip_init(int n) {
+  uint32_t seq[6] = {
+    0x00400005u,
+    n ? 0x00A55024u : 0x00A5503Cu,                  /* R4: synth 1 +5 dBm, synth 2 -4 dBm */
+    0x00000033u,
+    0x04005E42u,
+    0x08003E81u,
+    0x00008000u,
+  };
+  for (int pass = 0; pass < 2; pass++)
+    for (int i = 0; i < 6; i++) syn_write(n, seq[i]);
+}
+static int8_t syn_on = -1;
+static uint32_t syn_last_khz[2] = {0xFFFFFFFFu, 0xFFFFFFFFu};
+static void syn_power(int on) {
+  if (syn_on == on) return;
+  if (on) {
+    syn_chip_init(0);
+    delay_ms(10);
+    syn_chip_init(1);
+    syn_last_khz[0] = syn_last_khz[1] = 0xFFFFFFFFu;
+  } else {
+    syn_write(0, 0u); syn_write(0, 4u);
+    syn_write(1, 0u); syn_write(1, 4u);
+  }
+  syn_on = (int8_t)on;
+}
 static void syn_init(void) {
   delay_ms(100);
-  static const uint32_t init[] = {0x00400005, 0x00A55024, 0x00000033, 0x04005E42, 0x08000000 | (1600 << 3) | 1, 0x00008000};
-  for (int k = 0; k < 12; k++)                      /* R5 down to R0, twice over */
-    for (int n = 0; n < 2; n++) syn_write(n, init[k % 6]);
+  syn_on = -1;
+  syn_power(1);
 }
-static void syn_off(void) {
-  static const uint32_t off[] = {0, 4};             /* outputs off */
-  for (int k = 0; k < 4; k++) syn_write(k & 1, off[k >> 1]);
+static void syn_off(void) { syn_power(0); }
+static void syn_program(int n, uint32_t khz) {
+  if (khz == syn_last_khz[n]) return;
+  uint32_t div, code;
+  if      (khz >= 2200000u) { div = 1u;  code = 0u; }
+  else if (khz >= 1100000u) { div = 2u;  code = 1u; }
+  else if (khz >=  550000u) { div = 4u;  code = 2u; }
+  else if (khz >=  275000u) { div = 8u;  code = 3u; }
+  else if (khz >=  134000u) { div = 16u; code = 4u; }
+  else if (khz >=   68750u) { div = 32u; code = 5u; }
+  else                      { div = 64u; code = 6u; }
+  uint32_t r4 = ((khz < 1200000u ? 0x00A55034u : 0x00A5503Cu) & ~0x700000u) | (code << 20);
+  uint64_t q = ((uint64_t)khz * div) / 12u;
+  double nf = (double)q / 2000.0;
+  uint32_t nint = (uint32_t)nf;
+  uint32_t nfrac = (uint32_t)((double)q - (double)(nint * 2000u));
+  uint32_t r0 = ((nint << 15) | (nfrac << 3)) & 0x7FFFFFFFu;
+  syn_write(n, r4);
+  syn_write(n, r0);
+  syn_last_khz[n] = khz;
 }
 static void syn_set(uint32_t f) {
-  uint32_t d = 0;                                   /* output divider 2^d: the VCO runs at 2.2 .. 4.4 GHz */
-  while (d < 6 && f <= (2200000000u >> d)) d++;
-  uint32_t r4 = 0x00855034u | (d << 20) | (f >= 1200000000u ? 8 : 0);   /* more output level higher up */
-  uint32_t k = (uint32_t)((((uint64_t)f << d) + SYN_STEP / 2) / SYN_STEP);
-  for (int n = 0; n < 2; n++, k += (IF_HZ / SYN_STEP) << d) {           /* signal, then signal + 150 kHz */
-    syn_write(n, r4);
-    syn_write(n, (k / 1600) << 15 | (k % 1600) << 3);
-  }
+  if (syn_on != 1) syn_power(1);
+  uint32_t khz = f / 1000u;
+  syn_program(0, khz);
+  syn_program(1, khz + IF_HZ / 1000u);
 }
 #else
 /* ---------------- the two synthesizers (HMC830 register set) ---------------- */
@@ -264,9 +306,9 @@ static void sw_source(uint32_t f) {
 
 /* ---------------- sampling ---------------- */
 #ifdef DT_FV2_REVC
-#define CYCLE  5u                /* samples in one 150 kHz cycle */
-#define NBUF   1500u             /* multiple of CYCLE, so a buffer position also tells the phase */
-#define SETTLE 75u               /* samples to skip after moving a switch (100 us) */
+#define CYCLE  25u               /* samples in one 12 kHz cycle at 300 kS/s */
+#define NBUF   1500u             /* multiple of CYCLE (60 cycles) */
+#define SETTLE 300u              /* samples to skip after moving a switch (1 ms) */
 #else
 #define CYCLE  10u
 #define NBUF   3000u
@@ -276,8 +318,16 @@ static volatile uint16_t adc_buf[NBUF];
 static uint32_t rd;
 static int adc_dead;
 #ifdef DT_FV2_REVC
-static const int16_t tab_cos[CYCLE] = {32767, 10126, -26509, -26509, 10126};
-static const int16_t tab_sin[CYCLE] = {0, 31163, 19260, -19260, -31163};
+static const int16_t tab_cos[CYCLE] = {
+  32767, 31738, 28714, 23886, 17557, 10126, 2057, -6140, -13952, -20886,
+  -26509, -30466, -32509, -32509, -30466, -26509, -20886, -13952, -6140, 2057,
+  10126, 17557, 23886, 28714, 31738
+};
+static const int16_t tab_sin[CYCLE] = {
+  0, 8149, 15786, 22431, 27666, 31163, 32702, 32187, 29648, 25247,
+  19260, 12062, 4107, -4107, -12062, -19260, -25247, -29648, -32187, -32702,
+  -31163, -27666, -22431, -15786, -8149
+};
 #else
 static const int16_t tab_cos[CYCLE] = {32767, 26509, 10126, -10126, -26509, -32767, -26509, -10126, 10126, 26509};
 static const int16_t tab_sin[CYCLE] = {0, 19260, 31163, 31163, 19260, 0, -19260, -31163, -31163, -19260};
@@ -338,7 +388,11 @@ static int adc_start(void) {
   for (int i = 0; i < 200000 && (ADC1_CR2 & (1u << 3)); i++) {}
   ADC1_CR2 |= 1u << 2;
   for (int i = 0; i < 200000 && (ADC1_CR2 & (1u << 2)); i++) {}
+#ifdef DT_FV2_REVC
+  ADC1_SMPR2 = 1u << 18;                             /* channel 6: 7.5 cycles, 20 clocks at 6 MHz = 300 kS/s */
+#else
   ADC1_SMPR2 = 0;                                    /* shortest sample time: 14 clocks per sample */
+#endif
   ADC1_SQR1 = 0; ADC1_SQR3 = 6;
   ADC1_CR2 = 1u | (1u << 1) | (1u << 8) | (7u << 17) | (1u << 20);   /* on, continuous, DMA, software start */
   ADC1_CR2 |= 1u << 22;
@@ -421,16 +475,19 @@ void rf_measure(rf_meas_t *m, uint32_t n) {
 
 /* Reflection only, for sweeps: reference then test port, back to back */
 int rf_measure_s11(cf_t *g, uint32_t n) {
-  cf_t ref, dut;
+  cf_t aux, ref, dut;
   adc_dead = 0;
-  sw_bridge(SW_REF); rd = adc_wr();
+  sw_bridge(SW_AUX); rd = adc_wr();
+  adc_skip(SETTLE); adc_acc(n, &aux, 0, 0);
+  sw_bridge(SW_REF);
   adc_skip(SETTLE); adc_acc(n, &ref, 0, 0);
   sw_bridge(SW_DUT);
   adc_skip(SETTLE); adc_acc(n, &dut, 0, 0);
   float d = ref.re * ref.re + ref.im * ref.im;
   if (adc_dead || d <= 0) { g->re = g->im = 0; return 0; }
-  g->re = (dut.re * ref.re + dut.im * ref.im) / d;
-  g->im = (dut.im * ref.re - dut.re * ref.im) / d;
+  float dr = dut.re - aux.re, di = dut.im - aux.im;
+  g->re = (dr * ref.re + di * ref.im) / d;
+  g->im = (di * ref.re - dr * ref.im) / d;
   return 1;
 }
 
