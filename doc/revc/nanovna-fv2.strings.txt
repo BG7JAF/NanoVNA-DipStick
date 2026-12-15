@@ -1,0 +1,2071 @@
+(FAFGF"F
+SFZF
+OF"F
+HF1F*FCF
+pF1F:FcF
+!pG!
+FpG0
+ pGO
+P(D0
+PpG-
+@F!F
+FPFYF
+2F+F
+@F!F
+QA2F+F
+$P@Q@
+#"F#F
+@BpG 
+@pGp
+FpG@
+D@Bd
+CRBc
+D@Bd
+CRBc
+ pGD
+BpG0
+@pG *
+2FiF
+ F(`
+2FiF
+JF9F F
+SFZF
+FPFYFBF
+ F9F
+v,C7C
+*F3F8FAF
+F*F3F
+ZFSF
+:FCF
+:FCF
+8. EFO
+KFjF
+pGBhZ
+ pGO
+0pG-
+0pGp
+A(L F
+'M(F
+%N0F
+$O8F
+)F F
+@"QC$
+hc`Ch
+"!\1
+%0.9lf
+E`]z
+*TXzB
+Zr00
+p: Hp/ 
+ ../Src/main.c
+h#CLh
+$#CC
+h KJh
+E,C"CLi"C
+i"Cj"CLj"C
+j"Ck
+h"CP
+,C"CLi"C
+i"Cj"CLj"C
+j"Ck
+h"CP
+@"CB
+D#C
+T#C}m
+1FHF
+`h@h``
+`hiF
+ Incorrect command parameter(s).
+Command not recognised.
+)F0F
+")F8F
+")F8F
+)F0F
+")F8F
+CF!"IF
+")F8F
+!F(F
+!F(F
+0.0fs
+mB%.2Fs
+(knNe
+.A%.2Fus
+@%.2Fns
+%.0Fps
+$P0F
+$ %F
+$ Jh
+hwkR
+IJ
+$P F
+pGpGpG
+lpG-
+$` F
+b3I#h
+b_h'
+C_`#h
+`a  
+,beb
+ ../Src/stm32f1xx_hal_msp.c
+b1hI
+c!ho
+`!hCFJFL1 j
+LdB"D
+kJ(2
+"FgI
+VJ(2
+"FKI
+3J(2
+"F/I
+E,C!C
+i!CDi!C
+%(Fp
+AF0F
+C.`-
+C.`-
+C.`-
+C.`[
+h2
+C.`Mh
+C.`Mh
+M5.h
+N65h
+C5`d
+`A`@
+HAh!
+($ h
+,A h
+(d F
+aFam
+"AFhF
+)t h
+ah"h
+@AQ\
+IHCahI
+ jih 
+C``(x
+`hii 
+(xDL
+C``(x
+C``(x
+`h)i 
+`JSh
+C`Sh
+`RhO
+@pGl
+@pGl
+@AQ\
+0(`(h 
+ (``h
+(hai 
+(b(j 
+Cih!
+BBl
+C!hH`!h
+a8!0F
+hAIBMBO
+iF8F
+-I0h
+tiF(F
+HAhA
+H,ala
+ ../Src/stm32f1xx_hal_msp.c
+Q0 F
+Q0ee
+%ded
+` hAhA
+A` hAhA
+PP0F
+ H`pG
+ pG-
+BFIF F
+&  `e
+ d`d h
+JF9F F
+&  `e
+ee!c
+%ded
+ hAhA
+"h!k2
+` hAhA
+A` hAhA
+PP0F
+ee!c
+ced%d
+"h!k2
+` hAhA
+A` hAhA
+PP0Fp
+ pGpGpGp
+)F#k
+h hP
+HAiA
+qAa@i
+apG@
+pGpG
+@r"CLh"
+b"Ch"
+b"Ci"
+R"CLi"
+B"C"
+#!CQd
+h\h$
+h,C\`
+hIhC
+8@7 
+ pGpGp
+  w h
+%w h
+  w h
+%w h
+  w h
+%w h
+  w h
+%w h
+@pGp
+i*iA
+i*iA
+beb8
+ ../Src/stm32f1xx_hal_msp.c
+AAd h
+@Hd h
+"AF0F
+"9F0F
+"9F0F
+"AF0F
+!F(F
+1F(F
+"!F(F
+"1F(F
+"!F(F
+!F(F
+!F(F
+1F(F
+!F(F
+"1F(F
+_IT%
+#HP!
+p@2 
+LU  
+p@2 
+_IT%
+#HP!
+p@2 
+!F(F
+"!F(F
+"!F(F
+)F8F
+")F F
+;F2FAF
+")F F
+1F8F
+"1F(F
+"iFH
+;F"FAF
+"1F(F
+`AaO
+../Src/main.c
+iFXF
+FiFXF
+iFPF
+iF@F
+tiFXF
+iF@F
+iFHF
+iFPF
+iF@F
+iFXF
+NiF0F
+GiF0F
+"BaR
+ ../Src/main.c
+( hi
+P +x
+P0)x
+P0)x
+ii h
+D(i>(
+P +x
+SFii
+SFii
+)x h0
+(iPE
+)x F
+)x F
+P0*x
+ii h
+ii h
+)x h0
+!  h
+P +x
+ja)x
+i Fc
+FIj
+ timer1
+"AjO
+zpAC
+ timer2
+hJh"
+J`AmA
+hJh"
+J`Ah
+ hAh!
+A`d! F
+d! F
+`e hAh!
+ hAh!
+A``h
+(yjyPCt
+"5I6H
+7N7M
+2"1F-H
+4p*H
+4p$H
+"3iF
+ callsign.txt
+ dark_mode.txt
+ beep_off.txt
+../Src/main.c
+`Ah!
+]L h
+BVH)
+0hd"
+DL h
+h*C"
+Ji*C
+h,C#
+h;C#
+i*CB`
+aIhAc
+"@!(F
+"@!(F
+"@!(F
+"@!(F
+ pGp
+  `(Fp
+HpG,m
+HpGpm
+ pGp
+)F0F
+ CDC Config
+ CDC Interface
+ SYSJOINT
+ NanoVnaPro Virtual ComPort
+ 00000000001A
+JJ@H
+FFpA
+ |Jh
+ |Ji
+AkhF
+)F F
+9F F
+)F F
+@../Src/usbd_conf.c
+$ Fp
+@%+F
+!yBh F
+)F F
+)F F
+)F F
+pJxBp
+)xa` F
+ Fa`
+1F F
+<XBQB
+q9F F
+)F F
+")F F
+"0x0
+C%C 
+@7C 
+@'C 
+%px0
+@5C 
+$Px0
+@&C 
+g>,
+$<`x0
+@5C 
+@7C 
+@&C 
+@%C 
+&Px0
+ pG-
+"P%@5C 
+"Px0
+$ :@
+"`&@.C 
+"P%@5C 
+"`&@.C 
+& "@*C 
+& x0
+ pG0
+"P%@H
+"P%@L
+'(iFH
+0Fii
+0Fii
+  )x6
+*x>,
+*x>,
+D)x6
+ p x
+ pGO
+:F0F
+ p x
+:F0F
+ h`BF9F
+"FIFPF
+x"F1F8F
+'D&D
+`BF9F
+La_I
+F*F !0F
+"@!0F
+" !0F
+" !0F
+" !0F
+"@!0F
+../Src/main.c
+_Error_Handler %s(%d)-<%s>: 
+KjF!F
+F8F9F
+F F9F
+F(F1F
+F F1F
+F(F9F
+F(F9F
+ pGA
+2F;F
+2F;F
+CFZF
+K0F9F
+BFSF
+#0F9F
+ mFv
+FBFSF
+FZF(F
+BFSF
+$JSF
+F#J$K1F(F
+:FCF
+BSF1F(F
+:FCF
+@T1cb
+:F#F
+*F3F
+F8F!F
+FRF[F(F1F
+"F;F
+2(F1F
+:FSF
+M"F+F
+F"F+F
+F:FSF0FAF
+"F+F
+*F3F
+*F3F
+*F3F
+*F3F
+*F3F
+*F3F
+*F3F
+F*F#F
+F2F;F
+!J"K@FQF
+ZF@FQF
+RFCF
+2F;F
+*F#F
+FZF0F9F
+BFSF
+*F#F
+IUUUUU
+pGpG
+!@JI
+2F;F@FIF
+F2F;F
+BFKF
+BFKF
+"%K F1F
+W9FPFJF
+0x*(
+0x.(
+0xl(
+0xf(
+!F8F
+[F!F8F
+SF`F
+[F!F
+[F!F
+0 ZF
+0123456789abcdef
+0123456789ABCDEF
+Q\0)
+[F!F
+[F!F
+0 ZF
+. ZF
+[F!F
+9F  
+AF8F
+pHh@
+H`pG
+`rd 
+r9I:H
+t!F(F
+!F(F
+#HX0
+!IP 
+8M7O8NO
+FF0F
+:F#F
+F4HF
+2J2K
+2F#F
+0J0K
+F F1F
+AFHF
+F9FPF
+AFPF
+F9FHF
+AF0F
+F9F(F
+AF(F
+F9F0F
+F0F)F
+FEF8F
+F(F1F
+F(F1F
+F(F1F
+EF!F
+F0F)F
+F(F1F
+(F1F
+XHEF
+F(F1F
+F0F9F
+F(F#FBF
+F8F)F
+!FFXF
+F0F9F
+F!F(F
+~q8F
+F0F9F
+F)F F
+FHF1F
+F"FYF
+9F0F
+vHwH
+rHrH
+!F(F
+gOhNhOiN"F
+H@bI
+?H8F
+FQF0F
+WOXNXOYN
+|X8F
+FQF0F
+FAF(F
+F!F@F
+!F(F
+FAF F
+FF)
+>V1F
+F1F F
+F(F!F
+F!FhF
+HF!F
+ JI&F
+FJ{:
+xKP(
+@d'O
+\F[F
+"(!V 
+<FEF
+!F@F
+F9F(F
+FIF@F
+ pGp
+2F)FB
+j2F)FC
+j2FD
+WF@E?
+F F1F
+F0F!F
+F F1F
+#F*F
+F!F"
+F F1F
+F0F!F
+F F1F
+#F:F
+F1F"
+FXH"F
+F F1F
+F F1F
+F F1F
+F F1F
+#F:F
+0F)F
+FF0F
+(F!F
+]F8F
+FF(F
+0F!F
+kJ[F
+FQFHF
+F F1F
+IH#FJF
+[FRF
+F0F!F
+F8FQF^F
+F F1F
+ F9F
+ F1F
+XFVF
+ F9F
+XFTF
+2F;F
+F0F9F
+F;F)FHF
+F(F9F
+xJyK
+F{I8F
+~S)FHF
+bJbK
+32aK
+F]J^K
+]J^K
+2F;F
+f2ZK
+2F;F
+F;FAF F
+F1F>F
+F F1F
+;J<K
+F>I8F
+~SAF F
+FHF!FFF
+F(F1F
+0F9F
+ F)F
+ @KL
+x??5^
+%@ h
+AF F
+HBF!F
+NOC0
+NOC-
+NOC0
+F9FHF
+s$s(
+4`(`
+ L/C match for source Z0 = %0.1f
+No LC match for this
+No need for LC match
+Src shunt
+Series
+Load shunt
+HCDI
+=H[F
+HC)I2"
+$H[F
+ S21
+$tIEdelay %ss %s
+HC&I2"
+!HKF
+s:")F@
+F)H
+%FF(F
+&MF0F
+&EF0F
+QFnH
+~[YF
+F1F[H
+&MF0F
+QFFH
+F1F7H
+&MF0F
+QF&H
+&EF0F
+ %4.1f
+B%3.0f
+QF#H
+&MF0F
+/FeE
+5DSD
+v+FIFPF
+v+FIFPF
+*AU9
+FATB
+usage: beep on/off
+x*F3F]
+:FCF
+x*F3F;
+"F+F+
+ load
+open
+short
+thru
+done
+reset
+data
+usage: cal [load|open|short|thru|done|reset|on|off]
+%f %f
+usage: clearconfig {protection key}
+1234
+Key unmatched.
+Config and all cal data cleared.
+$JOe
+9I`C
+y2FCF/
+2F;F
+ %f %f
+usage: data [array]
+"F+F
+usage: cwfreq {frequency(KHz)}
+ %lld
+ L H!
+!hJh
+ There are all commands
+Model:        NanoVNA-F_V2
+Frequency:    50k ~ 3GHz
+Build time:   Jun 18 2025 - 13:48:38 CST
+BF)F0F
+usage: lcd X Y WIDTH HEIGHT FFFF
+ %02X%02X%02X
+%02X%02X%02X%02X%02X%02X%02X%02X
+F@!O
+:FiFHF
+:FHF
+HFih
+rYF"H
+HF)h
+[%dD
+ off
+%d %d %lld
+usage: marker [1|2|3|4] [on|off|{index}]
+ HppG
+usage: pwm {0.0-1.0}
+CNCO
+%@ h
+BF#F
+NOC%d: NULL
+%d: %s - %s
+ usage: recall {id}
+6Hp0
+*H 8
+%H 8
+Performing reset
+800,480
+ HppG
+9N9O
+%@ h
+BF#F
+NOC%d: NULL
+%d: %s - %s
+usage: save {id}
+Config saved.
+h@y@
+`@q@
+*F;F
+"F3F
+ex`p
+$YNj
+yRFG
+ usage: scan {start(Hz)} {stop(Hz)} [points] [outmask]
+frequency range is invalid
+sweep points exceeds range 11 -201
+ %lld 
+%f %f 
+#B@K@
+#B@K@
+#B@K@
+#B@K@
+#B@K@
+D@K@
+#B@K@
+ %lld %lld %d
+start
+stop
+center
+span
+points
+usage: sweep [start(Hz)] [stop(Hz)] [points]
+sweep {start|stop|center|span|cw|points} {freq(Hz)|points}
+A4NO
+2O8h
+ first touch upper left, then lower right...
+done
+touch cal params: 
+ all
+logmag
+phase
+polar
+smith
+delay
+linear
+scale
+refpos
+channel
+&4F5F
+ %d mV
+0.6.0
+M hO
+(! F
+("!F(F
+NOC-
+%(!0F
+NOCpG
+>F4F
+!F(F
+pB!F(F
+"F9F(F
+(x/(
+ r&F
+`&FO
+"*:<>?|
++,;=[]
+" !@F
+B xH
+$"HE4
+R)F
+`3FI
+ b"9FhF
++F2FiF8F
+~'NJ
+$z@h
+z@hBh
+$z@h
+2F+F
+ML
+"P!n 
+"d!q 
+C&M(x
+1F8F
+1F8F
+#2"@
+3FBF)Fx 
+3FBF
+BF00
+'S& F
+:F0F
+#*"9FPF
+ 3FJF9F
+ 3FJF
+ CF2F9F
+!- CF2F
+#FJFQFXF
+CF"FQF
+CF"FQFXF
+#FJFXF
+;FBF!F,
+;FBF!F'
+;FBF!F#
+;FBF!F
+;FBF!F
+;FBF!F
+ %.F
+1F(F
+1F(F
+$IxC
+3F*F
+#FRF1F(F
+3F*F
+3F*F!F
+MHMM
+BFKF
++F2F.
+#vBc
+BFKF
+2F+F
+2F+F
+  START 0s
+STOP %s
+START 
+STOP 
+CENTER
+SPAN 
+                             
+*F3F
+*F3F
+JFCF
+*F3F
+  START 0s
+STOP %s
+START 
+STOP 
+CENTER
+SPAN 
+                             
+`d FCK
+4#d"
+s:"2!
+ !PF
+ %9d
+L #O
+$@%&F
+> .(
+F'(/
+KFBFO
+KFBFO
+KFBFO
+HqpG
+  #O
+"iF F
+&1F F
+PAF F
+"BE1
+" !(F
+.$,p
+1F(F
+ ")F
+<M F
+GF)F
+[FAF
+2F@F
+b9F(F
+)FhF
+<M F0
+[FAF
+.F D2FAF
+pGHA
+pGHB
+]hGh_`E`T
+7J8K
+%)F F
+)F F
+`{QC
+*AU9 
+ RRaArrAap
+"!F(F
+"!F(F
+"!F(F
+"!F(F
+FpGs
+FkOAF@F
+1F(F
+1F(F
+ #1F(F
+(Dj#bhP
+#ZF1F(F
+(Dj#:FB
+#ZF1F(F
+FHFQF
+ZF"K
+:FCF
+HFQF
+BFKF
+HB%.2f %.1f
+%.1fdB %.1f
+-INF
+#@F9F
+ RB`
+9F0F
+#(F!F
+9F0F
+#(F!F
+#(F!F
+9F0F
+            %3lld Hz
+     %3lld.%03lldkHz
+%4lld.%03lld %03lldMHz
+N!F F
+~P9h
+~U!F(F
+F)F F
+009(
+~ PT
++\ +
+ #+T@
+$tI%.1fu
+zD%.1fn
+%.0fP
+zD%.2fm
+B%.2fcm
+%.2fmm
+@%.1fu
+%.1fn
+%.0fp
+MCU ID:%02X%02X%02X%02X
+%.1f
+zD%.0fm
+!F(F
+!F(F
+0.00fm
+C%.2Fmm
+zD%.2Fm
+W! F
+W! F
+ pG-
+2.&Y]m
+KCQCZ
+*`!`|
+V0F|
+T pGh pG
+ pGO
+ppG@ pG-
+8F1F
+#8F1F
+#8F1F
+!xBa
+(F!F
+ pG-
+hFOh
+mh$h
+F)F F
+F)F8F
+FAF F
+FF)F0F
+:F#F
+!F(F
+"F;F
+7jnf
+nq8F
+zqLC
+"F+F
+F0Fq{~N
+!)blvb
+ F)F
+ F)F
+ F)F
+ F)F
+ F)F
+"cK F)F
+@B]K F)F
+ F)F
+ F)F
+ F)F
+ F)F
+ F)F
+ F)F
+ F)F
+ F)F
+0I8hF
+ F)F
+#IHb
+c\.+
+.!!T
+F)F(F
+~P9h
+F!F(F
+L9F4@F
+9FHF
+IF@F
+#F*FAFHF
+1F(F
+*FAFHF
+FQFNF
+9FXF
+FYF(F
+F/FPF
+FYF8F
+FQF0F
+FkFIF0F
+1F``
+F1F(F
+FQF@F
+` `XF
+1F a
+F1FXF
+FQF@F
+ `` `
+F1F(F
+H&(F9F
+:F+F
+F3F2!
+QFXF
+@pGH
+ pGp
+)F0F
+F)F0F
+FAF(F
+BIyDQ
+F>I(F
+F8F:I
+:IyDQ
+~Q0F
+F)I(F
+F%I(F
+2>;=
+4HAiA
+Aa@i
+!F(F
+ 2EEO
+)F F
+4FEF
+ "C#
+ H<4`
+i)F0F
+_.JO
+YC*KO
+C9F(F
+&F=Fd
+_.JO
+YC*KO
+C9F(F
+&F=Fd
+L x
+'K%M
+2FiF
+ Perform %s calibrate...
+CALIBRATE
+zp5I5J6O
+# FaF
+# FaF
+# FaF
+)F0F
+L)F0F
+# FaF
+# FaF
+)F0F
+ %lld
+ %lldK
+ %lldM
+%lld.%02lldG
+%lld
+%lldK
+%lldM
+&O8x
+'/s!H
+ CAL
+CALIBRATE
+ SIGNAL
+GENERATOR
+ HqpG
+HqpG
+'F.F
+F"F+F
+:F3F
+$(x*
+ HqpG
+ HqpG
+&@AI h
+*F#F
+NOC%s-%s
+ %s %d
+%s %d
+&@9I h
+*F#F
+NOC%s-%s
+ %s %d
+%s %d
+ hq F
+ Hqp
+Hr!F F
+ Flash total = %d KB, free = %d KB
+ /csv
+/file
+path: %s/
+fK{I
+^KsI
+RKgI
+!F(F
+9KNI
+1KFI
+FOM(x
+HCII "
+ /csv
+ /csv/SJ%06d.csv
+%s/SJ%06d.csv
+0.6.0
+#File created by %s FW:%s;
+ #VNA Calibrate: %s;
+ S21
+#Tr%d %s %s;
+%7lld
+Save failed
+Saved successfully
+Out of memory!
+_HfI
+cI[HA1
+:KHI
+$K2I
+F*M(x
+ /file
+ /file/SJ%06d.s1p
+ /file/SJ%06d.s2p
+Save failed
+Saved successfully
+Out of memory!
+Hr)F(F
+Push any button to exit
+ HqHq
+ HqpG"
+(M(I&H
+#L(z
+H#F:F
+H#F:F
+ .csv
+%s/%s
+.CSV
+.s1p
+.s2p
+.S1P
+.S2P
+#"F)F
+0B0Fp
+ x8\ (
+ x.( 
+"$K@FIF
+BFKF
+*F3F
+F8\ (
+ xe(
+";F(F1F
+";F(F1F
+F(F1F
+L(%"F&x
+BhIFPF
+IFPF
+BhIFPF
+IFPF
+KF*F0F
+CF2F)F
+KF*F0F
+"!F(F
+"!F(F
+ lcd.txt
+;FJF)F
+{BJF
+LD=D
+#:F@
+! pap
+iF(F
+$ F8
+~X8F
+ %4.1f
+B%3.0f
+LoFO
+%!hT
+qiC@
+*F!F
+FFs"
+E"!F
+C!ah
+ h5D
+BE`!h
+` h,O
+%``j@
+`bhd
+ TmrQ
+``h@
+\`JFQF8F
+aj F
+:F0h
+i+FA
+:F F
+*F F
+aj F
+bpGO
+ (` F
+aj F
+$a``!
+2F F
+H@h@
+V! F
+V! F
+1N0h
+ FFah
+A`e`
+ahph@
+~W)F8F
+F9F(F
+9F0F
+"9F0F
+%)F F
+F-hO
+~VDF)F0F
+~U!F(F
+F)F F
+``(F
+0j`@(C
+# F)F
+F*F;F
+AIHJN
+,:NDP`X
+H!hF
+h@a@
+h@a@
+h@a@
+ WBa
+ zB`
+#8F1F
+FKaA
+"IBb
+FFkB
+X@Q@
+"hBb
+h@a@
+v3FO
+T3FO
+%02X%02X%02X%02X%02X%02X%02X%02X
+S/N: 
+r!F F
+H,!
+FREQ: 
+Hr!F F
+H,!
+FREQ: 
+)F F
+,D%x
+@'1F8F
+F]H]I
+3F:N
+#F2F
+FFs"
+ (C 
+ 8C 
+ F)F
+AupG-
+ RB`
+ F9F
+AF0F
+"SF F9F
+KF F9F
+[F F9F
+SF F9F
+[F F9F
+AF0F
+A %lld Hz
+  %s kHz
+  %s MHz
+  %s GHz
+F8HN
+5J6K
+"B2K
+0H1K
+/I/H
+1F F
+1F F
+!!T@
+kC_p
+5(knNo
+ A%.2f
+B%.1f
+" !PF
+" !WFPF
+" !8F
+ 8`cO8x
+=p }
+SM&k'FAFE
+AFh`
+9{>Fi
+P0x8
+F1F F
+R  p`pa 
+%(Fp
+#*F!F
+*F!F
+`!ap
+`a(F
+"F+F
++F*F
+#JF9F8F
+#DF?"
+Hr)F(F
+Push any button to exit
+!FhF
+!FhF
+RB2*$
+A)O8{
+)F F
+iF(F
+@B2(
+#M({
+iF F
+IB2)
+iF F
+@B(
+iF F
+iF F
+@B((
+$<ww
+AFHF
+AFHF
+ZLZO
+AFHF
+ A%s %ddB/
+%s %.1fdB/
+B%s %d
+$tI%.1fu
+zD%.1fn
+%.0fP
+%s %s/
+%s %.1f/
+Q%s %.1f/
+!5:?DI
+LogMag
+Phase
+Delay
+Linear
+(R+L/C)
+Smith(R+L/C)
+(R+jX)
+Smith(R+jX)
+Polar
+Real
+Imag
+Resistance
+Reactance
+Q-Factor
+ERROR
+YC(K
+!.15;A
+(Cxz
+IFPF
+IFPF
+FIFPF
+2@Ah
+IFPF
+IFPF
+IFPF
+ A  %.2fdB
+-INF  dB
+%.2fdB
+ %.2fdB
+B  %.2f
+%.2f
+ %.2f
+zD    INF
+  %.2f
+%.2f
+ %.2f
+ %.2f  %.2fj
+%.2f %.2fj
+%.2f  %.2fj
+ %.2f %.2fj
+%.4f
+%.2F
+ %.2F
+ %.1f
+~ZPF
+SVX[z
+1F(F
+F&M!F F
+FPF1h
+LFIF
+_iIhMO
+F(F
+Hr!F F
+d+F<"
+#<"Z
+s<"[
+d+F<"
+s<"X
+s<"`
+s<"j
+F+F<"n
+uWJX
++F<"
+WWW.SYSJOINT.COM
+ Hardware:  %s  (%s)
+Firmware:  v0.6.0
+Frequency: 50k~3GHz
+Build time:%s  - %s CST
+Based on:  https://github.com/ttrftech/NanoVNA
+           https://github.com/nanovna/NanoVNA-V2-Firmware
+More Info: www.sysjoint.com/NanoVNA-F_V2.html
+S/N:
+%02X%02X%02X%02X%02X%02X%02X%02X
+ User Info: %s
+aqcn
+G)L*MO
+t!F(F
+IF(F
+t!F8F
+!F8F
+ L y
+5/725
+#P@Y@
+:FKF
+:FKF@F1F
+_RHRM
+FMO[
+%NBe
+#0F)F
+F0F)F
+F0F)F
+:F<F
+F0F)F
+HGFd"
+#0F)F
+;F"FPFIF
+#0F)F
+#9F F
+*F3F F
+#Z`Jh
+apG0
+"FTh%h
+ShK`
+BhJ`
+`pGP 
+IHh@
+IHh(
+pGP 
+`hih
+Dh` F
+H`pGI
+*F1F
+apG|l
+5!F(F
+C*a(h
+hA`pGP 
+ IDLE
+ (`p
+DJe`c i
+AhIhA`
+IhA`
+#jF8h
+QF F
+``jP
+`` i
+`!FO
+*FQF F
+EP:FIF F
+DPIF F
+! `h
+``!h
+%(Fp
+$ F>
+ pGp
+h(hC
+(` F
+KF2FQFXF
+' k@
+c d j@
+!M(h
+$'F(k8
+(c(k@
+N0kX
+ Tmr Svc
+"iF h
+#2FiF8F
+ ../Src/main.c
+=*p<K
+=*p<K
+oX$5f
+_Error_Handler
+`<`~
+`6`6
+0```````f`f``````
+p` `
+p```
+p````````
+p``````
+p``````
+p````````
+c`g`f`f`g
+p````````
+``````````````
+```````
+`````````````````
+c````````
+``````````````
+``````````````
+`````
+````
+y`i`o`f`f``````````````
+```p`p`x`h`l`d`f`b`c`a
+`````
+p````````````````````
+```````
+p`````````````````f`f
+```````
+``````````````````````````
+````````````````
+```````````````````f`f`o`i
+````
+0````
+````````````
+q`?`
+x`p```````p
+```````
+q`?`
+`````
+q`?`
+x`p``````````````
+`w`f`f`f`f`f`f`f``
+x`p``````````````
+p``````````
+x`p`````p
+`````
+q`?`
+``````````````
+q`?`
+``````
+`````````f`f`o`i
+````
+0````
+````````````
+q`?`
+`8`|`f`f
+!File created by NanoVNA-F V2
+# Hz S RI R 50
+%10lld % f % f
+!File created by NanoVNA-F V2
+# Hz S RI R 50
+%10lld % f % f % f % f 0 0 0 0
+ 0 `(
+&h,h,h/
+,h,h 
+,h,h.
+-h-h,h 
+?p_P
+?p?p
+EUU\
+"""""
+UUUS
+""""
+UUUT
+UUUW
+"""%
+"""!
+2"""
+"""'
+""ob"*
+""ob"*
+"""#
+""""
+UUUV
+UUUS
+eUUUUUV
+UUUUW 
+2""""""$
+eUUy-3
+""5@
+""5S
+a_P%B""EP
+_P?p
+_P?p
+_p?p
+UUUUUUT
+UUSu\
+"""ob""!
+UUUUUX
+U2"*
+""%P_
+1U2">
+""UP
+UUUU@
+eUwoP
+:p_p
+vUUV
+_0?p
+UUUX
+UUUU
+"""&
+"""#
+b"""5'
+""b!
+UUUT
+vUUV
+p\R$
+EUUUUUT
+<r""
+2"ob">
+UUUUX
+uUUU
+UUUUUUW
+_b""#
+_b""#
+UUUUe
+"""""(
+B"#@
+UUT$V
+UUUUU
+b"""""o
+eU@o
+"""E
+2""*
+"""@_
+?p_~
+""""#
+"""5S
+1"">
+4R">
+S""<
+"""""#
+""""""""
+xUUV
+uUWz
+&UUUo
+UUVS
+'UB 
+""" 
+""""#
+2""#
+eUUV
+eUuUVh
+r_eP
+2"""!
+UUUUV
+_b""""""
+27"oS
+b""""""
+UUUUT
+"""<
+:uUUYp
+_uUop
+R""3
+uUUUU
+Ob_b>z
+?b_b>t@
+_p?p
+5UUW
+R"""""#
+R&r"&b"
+EUU`
+S""U0
+UUUUUU
+""" 
+ub?p
+eUUUUU
+UUUV
+""""<
+UUUV
+b$"0
+?b" 
+2"4"""y
+B""""#
+?pr
+p?pC?Pb
+2oR>
+EUUU 
+""" 
+_0_0
+_P_P
+UUUU
+"""#
+"""#
+2""""#
+EUUn
+UUUUL
+"""""
+UUU\
+0_p?
+"7""!Eo
+E2"""S
+UUU 
+05UUUf
+B""%
+2""#
+XUUUU
+UUU 
+"""#
+UUUUUUUUw
+" _p
+"""" 
+UUW 
+UUUW
+UUUU
+"""""" 
+UUluUUip
+#rnP
+@?Pv
+%UUUo
+_b">
+UUUW
+_b"""_p
+"""%
+uUUUUUUUU
+UUUT
+b""D?
+uUUUUU
+eUUUUUm
+R"""""9
+UUUX
+UUUo
+?p?P
+2""@
+%"!
+"""_
+"""?
+T""oR"#U
+_R"""_p
+_R"""_p
+UUUUUUUw
+_0?P
+UUV 
+uUUU
+0_0
+UUUP
+S%b 
+?q _P
+uUUVP
+""""
+""""O
+5S"""""%U0
+EUUUUU0
+""""" 
+B"""#S
+eUUUo
+eUUUo
+""" 
+EUUZ
+UUUUT
+UUUU
+u"""U
+EUUP
+""o0
+2""0
+eUUT
+_P_p
+UUUU@
+uUUW
+UjP?
+0?b""<p
+uUUUf
+p%UjeU3
+"""#
+VUUW
+B"_b"% 
+uUUUUUUi
+3""*
+uUUc
+_P?w
+_P?w
+fUUp
+_P_P
+R""#
+>0>p~
+UUU0
+_TS%R"R
+N OMONOSO\O
+O<P\P
+PAQIQhQlQsQ
+R9SUS
+V(WGWPW
+Y'Y1Y
+YP[X[
+\E\O\
+]&^8^E^s^
+_'`o`
+b@bSbgbkb
+bbcnc
+g,gCgmg
+h!h<hbkck
+u(u5u
+%$%a%b%V%U%c%Q%W%]%\%[%
+%4%,%
+%<%^%_%Z%T%i%f%`%P%l%g%h%d%e%Y%X%R%S%k%j%
+)"a"
+e"d" #!#
+p!q!r!s!t!u!v!w!x!y!z!{!|!}!~!
+`!a!b!c!d!e!f!g!h!i!j!k!l!m!n!o!!
+EEEIII
+OUUY
+AIOU
+@@@@@@@@@AAAAA@@@@@@@@@@@@@@@@@@
+          
+LUUUUU
+?1cb
+'f?FO-
+ch> 
+usage: LCD ID
+usage: lcd X Y WIDTH HEIGHT FFFF
+usage: cal [load|open|short|thru|done|reset|on|off]
+usage: scan {start(Hz)} {stop(Hz)} [points] [outmask]
+usage: sweep [start(Hz)] [stop(Hz)] [points]
+usage: data [array]
+usage: trace [0|1|2|3|all] [logmag|phase|smith|linear|delay|swr|scale|refpos|channel|off] [{value}]
+usage: trace [0|1|2|3|all] [{format}|scale|refpos|channel|off] [{value}]
+usage: marker [1|2|3|4] [on|off|{index}]
+usage: resume
+usage: capture
+usage: pause
+usage: beep on/off
+usage: saveconfig
+usage: touchcal
+usage: NanoVNA-F V2 Serial Numbel
+usage: show battery level
+usage: Show NanoVNA version
+usage: LCD resolution
+usage: NanoVNA-F V2 info
+usage: frequencies
+usage: reset
+usage: touchtest
+usage: cwfreq {frequency(Hz)}
+usage: pwm {0.0-1.0}
+usage: save {id}
+usage: recall {id}
+usage: edelay {value}
+usage: clearconfig {protection key}
+REAC
+LCD_ID
+PHASE
+LOGMAG
+IMAG
+SMITH
+REAL
+LINEAR
+POLAR
+DELAY
+data
+load
+cal'ed
+trace
+resume
+capture
+pause
+save
+saveconfig
+clearconfig
+touchcal
+recall
+scan
+open
+version
+resolution
+info
+beep
+sweep
+cwfreq
+marker
+frequencies
+vbat
+reset
+short
+touchtest
+thru
+edelay
+lists all the registered commands
+help
+Task001
+TaskCmd
+neep-iso8859-1-10x20
+_12x24_bits
+VELOCITY%
+S11 (REFL)
+S21 (THRU)
+NO DATA
+Rev.C
+SMITH
+R+L/C
+  R+L/C
+Rev.D
+LOAD
+RECALL FAILD
+Rev.E
+TRACE
+AVERAGE
+DELAYSCALE
+SCALE
+> MORE
+SAVE
+Rev.F
+Rev.G
+Rev.H
+L/C MATCH
+Rev.I
+<BACK
+RECALL
+SPAN
+OPEN
+SAVE S1P
+SAVE S2P
+STOP
+MARKER FREQ
+CW FREQ
+CENTER
+REF POS
+REFPOS
+POINTS
+SAVE DELAY
+FORMAT
+START
+SHORT
+SNP LIST
+CSV LIST
+THRU
+SAVE CSV
+SMITH
+R+jX
+  R+jX
+SAVE DELAY
+EDELAY
+CHANNEL
+L/C 
+DONE
+CALIBRATE
+RESET
+APPLY
+TRACE %d
+REACTANCE
+RESISTANCE
+Q FACTOR
+NORMAL
+MINIMUM
+MAXIMUM
+ %d%% 
+VELOCITY
+FACTOR:%d%%
+LOW PASS
+IMPULSE
+TDR ON
+LOW PASS
+STEP
+BANDPASS
+WINDOW
+-3dB
+-6dB
+-9dB
+FREQ
+RF OUT
+CW PULSE
+PAUSE
+SWEEP
+SIGNAL
+GENERATOR
+MOVE DOWN
+MOVE UP
+ALL OFF
+POSITION
+MARKER %d
+TRACKING
+SEARCH
+<LEFT
+SEARCH
+>RIGHT
+>SPAN
+>STOP
+>CENTER
+>START
+SEARCH
+DRAG ON
+SET FREQ
+OPERATIONS
+SELECT
+100%% 
+ 20%% 
+ 40%% 
+ 60%% 
+ 80%% 
+ENGLISH
+BRIGHTNESS
+SWEEP
+POINTS
+ LANGSET
+TOUCH TEST
+ABOUT
+ELECTRICAL
+DELAY
+LANGSET
+STORAGE
+RECALL
+SAVE
+CONFIG
+MARKER
+STIMULUS
+DISPLAY
+CONFIG
+ S11 (
+ S21 (
+i)(AsP
+)i%)K
+PL333`12
+0$*,1
+Jun 18 2025@
+13:48:38*
+8D*@
