@@ -35,6 +35,14 @@
 typedef uint16_t dt_color_t;                 // standard RGB565
 #define DT_RGB(r, g, b) ((dt_color_t)((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | ((b) >> 3)))
 
+// UI text: English normally, Chinese in the DT_LANG_ZH build (the F V2
+// firmware with Chinese menus; see tools/dtfont_zh.py for the glyph table)
+#ifdef DT_LANG_ZH
+#define TR(en, zh) zh
+#else
+#define TR(en, zh) en
+#endif
+
 enum { DT_LEFT = 0, DT_CENTER = 1, DT_RIGHT = 2 };
 
 // Memory for the display list (prims, points, text). Must be set before the

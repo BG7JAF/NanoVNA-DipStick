@@ -78,7 +78,7 @@ static const struct { const char *name; freq_t f; } dt_loss_tbl[] = {
 enum { M_CHECK, M_MULTI, M_TUNE, M_SWR, M_CABLE, M_SAVED, M_CAL, M_ADV, M_SETTINGS, M_COUNT };
 enum { A_SMITH, A_RX, A_COAXT, A_COUNT };   // the SWR Chart is on the main menu: an SWR curve is a beginner's view too
 #define DT_VERSION "DT-1.16"      // shown on the About screen (H4 and V2 builds)
-#define DT_FV2_VERSION "V0.21" // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
+#define DT_FV2_VERSION "V0.22" // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
 #if defined(DT_FV2)
 #ifdef DT_FV3                     // NanoVNA-F V3: its own version number (the same number is in NANOVNA_F_V2/Makefile)
 #undef DT_FV2_VERSION
@@ -141,7 +141,7 @@ static void dt_itu_store(int r) {
 
 typedef struct { const char *name, *span; freq_t lo, hi; uint8_t slot; } dt_calrange_t;
 static const dt_calrange_t dt_cal_ranges[] = {
-  {"HF ALL",    "1.5\x83" "31 MHz",    1500000,   31000000, 0},
+  {TR("HF ALL", "HF 全部"),    "1.5\x83" "31 MHz",    1500000,   31000000, 0},
   {"VHF/UHF",   "45\x83" "475 MHz",   45000000,  475000000, 1},
   {"LoRa/33cm", "800\x83" "1000 MHz", 800000000, 1000000000, 2},
 #ifdef DT_V2
@@ -152,7 +152,7 @@ static const dt_calrange_t dt_cal_ranges[] = {
 #endif
 };
 #define DT_CAL_PRESETS 4
-#define DT_CAL_BAND_SLOT (SAVEAREA_MAX - 1)   // "This band only" (5 slots on the SAA-2N)
+#define DT_CAL_BAND_SLOT (SAVEAREA_MAX - 1)   // TR("This band only", "仅当前波段") (5 slots on the SAA-2N)
 #else
 };
 #define DT_CAL_PRESETS 3
@@ -162,7 +162,7 @@ static const struct { const char *name, *span; uint8_t first, count; } dt_groups
   {"HF",             "160m\x83" "10m",   DT_BAND_HF_FIRST,   DT_BAND_VU_FIRST - DT_BAND_HF_FIRST},
   {"VHF / UHF",      "6m\x83" "23cm",    DT_BAND_VU_FIRST,   DT_BAND_LORA_FIRST - DT_BAND_VU_FIRST},
   {"LoRa / ISM",     "433 \x80 868 \x80 915", DT_BAND_LORA_FIRST, DT_BAND_SVC_FIRST - DT_BAND_LORA_FIRST},
-  {"Other services", "Air \x80 Marine \x80 GMRS \x80 CB", DT_BAND_SVC_FIRST, DT_BAND_COUNT - DT_BAND_SVC_FIRST},
+  {TR("Other services", "其他业务"), TR("Air \x80 Marine \x80 GMRS \x80 CB", "航空 \x80 海事 \x80 GMRS \x80 CB"), DT_BAND_SVC_FIRST, DT_BAND_COUNT - DT_BAND_SVC_FIRST},
 };
 #define DT_GROUPS 4
 
@@ -245,11 +245,12 @@ static bool dt_own_cal(void) {
 }
 
 // Name for a saved slot: preset name if it is one of ours, else "SLOT n"
+static char *dt_cat(char *p, const char *s);
 static const char *dt_slot_name(int slot) {
-  static char buf[8];
+  static char buf[12];
   if (slot < 0) return NULL;
   { const properties_t *p = get_properties(slot);
-    if (p && p->_reserved == DT_CAL_STARTER) return "STARTER"; }
+    if (p && p->_reserved == DT_CAL_STARTER) return TR("STARTER", "简易"); }
   for (int i = 0; i < DT_CAL_PRESETS; i++)
     if (dt_cal_ranges[i].slot == slot) {
       const properties_t *p = get_properties(slot);
@@ -257,10 +258,9 @@ static const char *dt_slot_name(int slot) {
         return dt_cal_ranges[i].name;
     }
   const properties_t *p = get_properties(slot);
-  if (p && p->_reserved == DT_CAL_IMPORTED) return "IMPORTED";
-  if (p && p->_reserved == DT_CAL_FROM_SD) return "FROM SD";
-  memcpy(buf, "SLOT ", 5);
-  dt_fmt_uint(buf + 5, slot);
+  if (p && p->_reserved == DT_CAL_IMPORTED) return TR("IMPORTED", "导入");
+  if (p && p->_reserved == DT_CAL_FROM_SD) return TR("FROM SD", "来自SD");
+  dt_fmt_uint(dt_cat(buf, TR("SLOT ", "槽位 ")), slot);
   return buf;
 }
 
@@ -405,7 +405,7 @@ static int dt_saved_add(void) {
 
 // "1.20 · 14.050" for a record (MHz, like the multi-band scan)
 static void dt_saved_text(char *t, const dt_saved_t *r) {
-  if (r->swr100 >= 999) { strcpy(t, "HIGH"); return; }
+  if (r->swr100 >= 999) { strcpy(t, TR("HIGH", "偏高")); return; }
   char *p = dt_fmt_fixed(t, r->swr100 / 100.0f, 2);
   *p++ = ' '; *p++ = '\x80'; *p++ = ' ';
   dt_fmt_fixed(p, r->f_dip / 1e6f, r->f_dip >= 100000000 ? 2 : 3);
@@ -415,26 +415,69 @@ static void dt_saved_text(char *t, const dt_saved_t *r) {
 // Model building
 //------------------------------------------------------------------------------
 static const char *const dt_menu_notes[] = {
-  "Big SWR at your target, best SWR, 2:1 width and a trim hint for the chosen band.",
-  "Best SWR in every band of a group, one sweep each. Good for multiband antennas.",
-  "One frequency, live: SWR, impedance and L or C. For adjusting a tuner, a whip or a match.",
-  "SWR across the band with a marker. Jog moves it, tap the chart to jump.",
-  "Length, loss and open or shorted far end of a coax run. Leave the far end open.",
-  "Results you saved in Antenna Check. Lay one over a live sweep to see what changed.",
-  "Step-by-step open, short and load calibration on PORT 1.",
-  "The Smith and R + jX charts and Coax Test, for when you want more than SWR.",
-  "Theme, brightness, screen orientation, jog direction, touch calibration and SD backup.",
+  TR("Big SWR at your target, best SWR, 2:1 width and a trim hint for the chosen band.", "目标频率处的驻波、最佳驻波、2:1 带宽和所选波段的修剪提示。"),
+  TR("Best SWR in every band of a group, one sweep each. Good for multiband antennas.", "一组内每个波段的最佳驻波，各扫一次。适合多波段天线。"),
+  TR("One frequency, live: SWR, impedance and L or C. For adjusting a tuner, a whip or a match.", "单频点实时测量：驻波、阻抗及电感/电容。适合调天调、拉杆或匹配网络。"),
+  TR("SWR across the band with a marker. Jog moves it, tap the chart to jump.", "全波段驻波曲线带标记。旋钮移动标记，点击图表可跳转。"),
+  TR("Length, loss and open or shorted far end of a coax run. Leave the far end open.", "同轴线缆的长度、损耗及末端开路/短路检测。末端保持开路。"),
+  TR("Results you saved in Antenna Check. Lay one over a live sweep to see what changed.", "你在天线检查中保存的结果。可叠在实时扫描上对比改动。"),
+  TR("Step-by-step open, short and load calibration on PORT 1.", "在端口 1 上逐步完成开路、短路、负载校准。"),
+  TR("The Smith and R + jX charts and Coax Test, for when you want more than SWR.", "史密斯图、R+jX 曲线和同轴检测，满足驻波之外的需求。"),
+  TR("Theme, brightness, screen orientation, jog direction, touch calibration and SD backup.", "主题、亮度、屏幕方向、点动方向、触摸校准和 SD 备份。"),
 };
 _Static_assert(sizeof dt_menu_notes / sizeof dt_menu_notes[0] == M_COUNT, "one note per main menu entry");
 static const char *const dt_adv_notes[] = {
-  "Impedance on the Smith chart, with the 2:1 circle and a marker.",
-  "Resistance and reactance across the band, with a marker.",
-  "A cable's impedance (Z0) from open and shorted readings, and its VF if you know the length.",
+  TR("Impedance on the Smith chart, with the 2:1 circle and a marker.", "史密斯图上的阻抗，带 2:1 圆和标记。"),
+  TR("Resistance and reactance across the band, with a marker.", "全波段的电阻与电抗曲线，带标记。"),
+  TR("A cable's impedance (Z0) from open and shorted readings, and its VF if you know the length.", "由开路和短路读数算出线缆特性阻抗 (Z0)，知道长度还可算传播速度。"),
 };
 _Static_assert(sizeof dt_adv_notes / sizeof dt_adv_notes[0] == A_COUNT, "one note per Advanced entry");
 
 // Help pages: '#' starts a heading line, '\n' a new paragraph
 static const char *dt_help_text(uint8_t view) {
+#ifdef DT_LANG_ZH
+  switch (view) {
+  case V_ADV:      return "#高级\n这里提供比驻波更多的功能：史密斯图、全波段 R+jX 曲线（各带标记）和测线缆阻抗的同轴检测。\n"
+                          "检查天线不需要这些，用天线检查即可。长按旋钮或按菜单返回主菜单。";
+  case V_MENU:     return
+#ifdef DT_FV2
+                          "#操作方式\n左右键移动（按住可连续移动），中键打开；长按中键返回。屏幕里说的“点动”就是这几个键。\n"
+                          "也可点击列表行和底部按键。点击带 ? 的标题可看该页帮助。\n"
+#else
+                          "#操作方式\n滚动旋钮移动（按住可连续移动），按下打开；长按按下返回。也可点击列表行和底部按键。点击带 ? 的标题可看该页帮助。\n"
+#endif
+#ifdef DT_V2
+                          "#第一次使用\n每个频率范围用包装内的开路、短路、负载校准一次。在此之前读数都不可信。";
+#else
+                          "#第一次使用\n每个频率范围用包装内的开路、短路、负载校准一次。在此之前内置的简易校准只供粗略读数。";
+#endif
+  case V_CHECK:    return "#天线检查\n大数字是目标频率处的驻波，评为 良好/尚可/偏高，最多五格。最佳驻波是扫描最低点及其频率。\n"
+                          "#目标与模式\n模式是该波段的使用方式 (CW/DIGITAL/SSB/AM/FM)。目标频率移到 ITU 区域波段计划中该模式的中点（见设置）。\n"
+                          "按旋钮或点击模式切到下一个。旋转微调目标频率，或点击输入精确频率；在那里按重置可恢复。\n"
+                          "#修剪\n缩短：谷点低于目标，天线太长。加长：天线太短。\n"
+                          "#按键\n箭头切换波段，波段打开列表，保存结果以便稍后对比。";
+  case V_MULTI:    return "#多波段扫描\n依次扫描一组内的每个波段，显示各波段的最佳驻波和频率。适合多波段偶极、端馈和垂直天线。\n分组可选 HF、VHF/UHF、LoRa 或其他业务。选择波段会在天线检查中打开。";
+  case V_COAXT:    return "#同轴检测\n测量线缆特性阻抗 (Z0)，输入实际长度还可算出传播速度 (VF)。适合无标识同轴和自制线。\n"
+                          "先末端开路测量，再短路测量：Z0 = 根号(Z开路 x Z短路)，无需长度或 VF。需 HF 校准（短线还需 VHF/UHF）。\n"
+                          "保存 VF 会把测得的 VF 存为线缆检测的自定义 VF。";
+  case V_TUNE:     return "#调谐模式\n单频点实时测量：边看边调天调、匹配网络或拉杆天线。\n"
+                          "按频率（或点击频率）输入。点动和 " MINUS " / + 按步进调整。表上白线是到达以来见过的最佳驻波。";
+  case V_CABLE:    return "#线缆检测\n把同轴接到端口 1，末端保持开路（不接东西）。按同轴，选择线缆或按自定义，然后按测量。\n"
+                          "长度由同轴传播速度算出，选对型号很重要。\n"
+                          "损耗为整根线缆的单向损耗：显示上次用的波段，按表格看各波段。LoRa 行需要 LoRa/33cm 校准。\n"
+                          "若末端读数为短路，显示长度即到短路点的距离：在该处找短路或压伤。";
+  case V_CHART:    return "#图表\n全波段的驻波、史密斯图和 R+jX。旋转旋钮移动标记或点击图表；读数在顶部。\n按旋钮或按图表切到下一个图表。箭头切换波段。\n"
+                          "史密斯图上的绿圈是驻波 2:1：圈内即低于 2。";
+  case V_SAVED:    return "#已存结果\n你在天线检查中保存的结果。选一个把它的曲线叠在实时扫描下，看看上次改动的效果。";
+  case V_SETTINGS: return "#设置\n参考 75 " OHM " 用于电视同轴和 75 " OHM " 天线：驻波和史密斯图按 75 " OHM " 计算。校准仍照常用 50 " OHM " 负载。\n"
+                          "#ITU 区域\n选择 IARU 波段计划，用于天线检查的模式目标和有地区差异的波段边缘 (40m/80m/160m/2m/70cm)。2 区为美洲默认。\n"
+                          "#触摸校准\n请用触控笔或指甲，不要用指尖，否则点击会偏。\n"
+#ifndef DT_V2
+                          "#SD 卡\n备份到 SD 会把每份校准复制到卡上 DIPSTICK 文件夹。"
+#endif
+                          ;
+  }
+#else
   switch (view) {
   case V_ADV:      return "#ADVANCED\nThe screens here go further than SWR: the Smith chart and R + jX across the band, each with a marker, and Coax Test for a cable's impedance.\n"
                           "Nothing here is needed to check an antenna. Antenna Check does that. Hold the push, or press MENU, to return to the main menu.";
@@ -477,6 +520,7 @@ static const char *dt_help_text(uint8_t view) {
 #endif
                           ;
   }
+#endif
   return NULL;
 }
 
@@ -490,28 +534,32 @@ static void dt_build_model(void) {
   M.help = dt_help_text(U.view) != NULL;
   switch (U.view) {
   case V_HELP:
-    M.screen = DT_SCR_HELP; M.title = "HELP";
+    M.screen = DT_SCR_HELP; M.title = TR("HELP", "帮助");
     M.note = dt_help_text(U.help_from);
     M.help = 0;
-    dt_set_keys("BACK", NULL, NULL, NULL);
+    dt_set_keys(TR("BACK", "返回"), NULL, NULL, NULL);
     break;
   case V_MENU: {
-    static const char *const labels[M_COUNT] = {"Antenna Check", "Multi-band Scan", "Tune Mode", "SWR Chart", "Cable Check",
-                                                "Saved Results", "Calibrate", "Advanced", "Settings"};
+    static const char *const labels[M_COUNT] = {
+        TR("Antenna Check", "天线检查"), TR("Multi-band Scan", "多波段扫描"), TR("Tune Mode", "调谐模式"),
+        TR("SWR Chart", "驻波曲线"), TR("Cable Check", "线缆检测"), TR("Saved Results", "已存结果"),
+        TR("Calibrate", "校准"), TR("Advanced", "高级"), TR("Settings", "设置")};
     bool any_cal = dt_own_cal();                   // starters alone still say START HERE
-    M.screen = DT_SCR_MENU; M.title = "MAIN MENU"; M.numbered = 1;
+    M.screen = DT_SCR_MENU;
+    M.title = TR("MAIN MENU", "主菜单");
+    M.numbered = 1;
     M.cal = dt_cal_state();
     for (int i = 0; i < M_COUNT; i++) M.items[i].label = labels[i];
     M.items[M_CHECK].value = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
     M.items[M_MULTI].value = dt_groups[U.multi_group].name;
-    M.items[M_TUNE].value = "one freq";
-    M.items[M_CABLE].value = dt_vf_on() ? "Custom" : dt_coax[DT_COAX_IDX].name;
+    M.items[M_TUNE].value = TR("one freq", "单频点");
+    M.items[M_CABLE].value = dt_vf_on() ? TR("Custom", "自定义") : dt_coax[DT_COAX_IDX].name;
     { static char cnt[10]; int n = dt_saved_count();
-      if (n) { char *p = dt_fmt_uint(cnt, n); strcpy(p, " saved"); M.items[M_SAVED].value = cnt; }
-      else M.items[M_SAVED].value = "none"; }
+      if (n) { char *p = dt_fmt_uint(cnt, n); strcpy(p, TR(" saved", " 已存")); M.items[M_SAVED].value = cnt; }
+      else M.items[M_SAVED].value = TR("none", "无"); }
     M.items[M_SWR].value = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
-    M.items[M_ADV].value = "charts, coax";
-    M.items[M_CAL].value = !any_cal ? "START HERE" : dt_cal_state() == 1 ? "OK" : "NEEDED";
+    M.items[M_ADV].value = TR("charts, coax", "图表/同轴");
+    M.items[M_CAL].value = !any_cal ? TR("START HERE", "从这里开始") : dt_cal_state() == 1 ? TR(TR("OK", "确定"), "正常") : TR("NEEDED", "待校准");
     M.items[M_CAL].value_good = any_cal && dt_cal_state() == 1;
     M.items[M_CAL].value_warn = !M.items[M_CAL].value_good;
     M.n_items = M_COUNT;
@@ -519,38 +567,38 @@ static void dt_build_model(void) {
     if (dt_owner[0]) M.owner = dt_owner;
 #endif
     M.note = !any_cal ? (dt_any_cal_slot() >= 0
-                          ? "Starter calibrations let you measure now, roughly. Calibrate with your kit for real accuracy: about a minute per range."
-                          : "No calibration saved yet. Start with Calibrate: it takes about a minute and you only do it once.")
+                          ? TR("Starter calibrations let you measure now, roughly. Calibrate with your kit for real accuracy: about a minute per range.", "简易校准可先粗略测量。用你的校准件做精确校准：每个频率范围约一分钟。")
+                          : TR("No calibration saved yet. Start with Calibrate: it takes about a minute and you only do it once.", "还没有保存校准。从“校准”开始：约一分钟，只需做一次。"))
                       : dt_menu_notes[U.sel < M_COUNT ? U.sel : 0];
-    dt_set_keys("BACK", "UP", "DOWN", "OPEN");
+    dt_set_keys(TR("BACK", "返回"), TR("UP", "上"), TR("DOWN", "下"), TR("OPEN", "打开"));
     break;
   }
   case V_ADV: {
-    static const char *const labels[A_COUNT] = {"Smith Chart", "R + jX Chart", "Coax Test"};
-    M.screen = DT_SCR_MENU; M.title = "ADVANCED"; M.numbered = 1;
+    static const char *const labels[A_COUNT] = {TR("Smith Chart", "史密斯图"), TR("R + jX Chart", "R+jX 曲线"), TR("Coax Test", "同轴检测")};
+    M.screen = DT_SCR_MENU; M.title = TR("ADVANCED", "高级"); M.numbered = 1;
     M.cal = dt_cal_state();
     for (int i = 0; i < A_COUNT; i++) M.items[i].label = labels[i];
     M.items[A_SMITH].value = M.items[A_RX].value = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
     M.items[A_COAXT].value = "Z0, VF";
     M.n_items = A_COUNT;
     M.note = dt_adv_notes[U.sel < A_COUNT ? U.sel : 0];
-    dt_set_keys("MENU", "UP", "DOWN", "OPEN");
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("OPEN", "打开"));
     break;
   }
   case V_CHECK: {
-    M.screen = DT_SCR_CHECK; M.title = "ANTENNA CHECK";
+    M.screen = DT_SCR_CHECK; M.title = TR("ANTENNA CHECK", "天线检查");
     M.band = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
     M.cal = dt_cal_state();
     M.uncal = !dt_cal_ok();
     const dt_saved_t *ref = U.cmp_seq ? dt_saved_find(U.cmp_seq) : NULL;
     if (!ref || ref->band != dt_band) { ref = NULL; U.cmp_seq = 0; }
-    dt_set_keys("MENU", DT_KEY_DOWN, ref ? "CLEAR" : "BAND", DT_KEY_UP);
-    M.keys[4] = M.uncal ? "CAL" : "SAVE";
+    dt_set_keys(TR("MENU", "菜单"), DT_KEY_DOWN, ref ? TR("CLEAR", "清除") : TR("BAND", "波段"), DT_KEY_UP);
+    M.keys[4] = M.uncal ? TR("CAL", "校准") : TR("SAVE", "保存");
     if (ref) {
       static char title[12], lbl[24];
-      strcpy(title, "COMPARE #"); dt_fmt_uint(title + 9, ref->seq);
+      strcpy(title, TR("COMPARE #", "对比 #")); dt_fmt_uint(title + strlen(title), ref->seq);
       M.title = title;
-      strcpy(lbl, "was "); dt_saved_text(lbl + 4, ref);
+      strcpy(lbl, TR("was ", "上次 ")); dt_saved_text(lbl + strlen(lbl), ref);
       M.ref_curve = ref->curve; M.ref_n = ref->curve_n; M.ref_f0 = ref->f0; M.ref_f1 = ref->f1; M.ref_label = lbl;
     }
     M.f0 = frequency0; M.f1 = frequency1;
@@ -572,14 +620,14 @@ static void dt_build_model(void) {
   }
   case V_MULTI: {
     int first = dt_groups[U.multi_group].first;
-    M.screen = DT_SCR_LIST; M.title = "MULTI-BAND SCAN";
+    M.screen = DT_SCR_LIST; M.title = TR("MULTI-BAND SCAN", "多波段扫描");
     for (int i = 0; i < U.multi_n; i++) {
       M.items[i].label = dt_bands[first + i].name;
       char *t = dt_multi_txt[i];
       switch (U.multi_state[i]) {
         case 1: {
           if (!(U.multi_swr[i] < 5.0f)) {                  // no usable dip in this band
-            M.items[i].value = "HIGH"; M.items[i].value_warn = 1;
+            M.items[i].value = TR("HIGH", "偏高"); M.items[i].value_warn = 1;
             break;
           }
           char *p = dt_fmt_fixed(t, U.multi_swr[i], 2);
@@ -591,23 +639,23 @@ static void dt_build_model(void) {
           M.items[i].stars = dt_stars(U.multi_swr[i]);
           break;
         }
-        case 2: M.items[i].value = "NO CAL"; M.items[i].value_warn = 1; break;
-        case 3: M.items[i].value = "scanning..."; break;
+        case 2: M.items[i].value = TR("NO CAL", "未校准"); M.items[i].value_warn = 1; break;
+        case 3: M.items[i].value = TR("scanning...", "扫描中..."); break;
         default: M.items[i].value = "-"; break;
       }
     }
     M.n_items = U.multi_n;
-    M.note = U.multi_busy ? "Scanning, one band at a time..." :
-             "Best SWR and its frequency in MHz. Select a band to tune it. GROUP picks HF, VHF/UHF, LoRa or other.";
-    dt_set_keys("MENU", "GROUP", "SCAN", "OPEN");
+    M.note = U.multi_busy ? TR("Scanning, one band at a time...", "扫描中，一次一个波段...") :
+             TR("Best SWR and its frequency in MHz. Select a band to tune it. GROUP picks HF, VHF/UHF, LoRa or other.", "各波段最佳驻波及频率 (MHz)。选择波段即可调谐。分组可选 HF、VHF/UHF、LoRa 或其他。");
+    dt_set_keys(TR("MENU", "菜单"), TR("GROUP", "分组"), TR("SCAN", "扫描"), TR("OPEN", "打开"));
     break;
   }
   case V_GROUPS:
-    M.screen = DT_SCR_LIST; M.title = "BANDS";
+    M.screen = DT_SCR_LIST; M.title = TR("BANDS", "波段");
     for (int i = 0; i < DT_GROUPS; i++) { M.items[i].label = dt_groups[i].name; M.items[i].value = dt_groups[i].span; }
     M.n_items = DT_GROUPS;
-    M.note = "Pick a group, then a band. Bands without a calibration go straight to the calibration steps.";
-    dt_set_keys(dt_band >= 0 ? "BACK" : "MENU", "UP", "DOWN", "SELECT");
+    M.note = TR("Pick a group, then a band. Bands without a calibration go straight to the calibration steps.", "先选分组，再选波段。没有校准的波段会直接进入校准步骤。");
+    dt_set_keys(dt_band >= 0 ? TR("BACK", "返回") : TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("SELECT", "选择"));
     break;
   case V_BANDS: {
     M.screen = DT_SCR_LIST; M.title = dt_groups[U.group].name;
@@ -615,40 +663,40 @@ static void dt_build_model(void) {
     for (int i = 0; i < n && i < DT_LIST_MAX; i++) {
       int slot = dt_band_cal_slot(first + i);
       M.items[i].label = dt_bands[first + i].name;
-      M.items[i].value = slot >= 0 ? dt_slot_name(slot) : "NO CAL";
+      M.items[i].value = slot >= 0 ? dt_slot_name(slot) : TR("NO CAL", "未校准");
       M.items[i].value_warn = slot < 0;
     }
     M.n_items = n;
-    dt_set_keys("BACK", "UP", "DOWN", "SELECT");
+    dt_set_keys(TR("BACK", "返回"), TR("UP", "上"), TR("DOWN", "下"), TR("SELECT", "选择"));
     break;
   }
   case V_CAL_SETUP:
-    M.screen = DT_SCR_LIST; M.title = "CALIBRATE"; M.cal = dt_cal_ok();
+    M.screen = DT_SCR_LIST; M.title = TR("CALIBRATE", "校准"); M.cal = dt_cal_ok();
     for (int i = 0; i < DT_CAL_PRESETS; i++) M.items[i].value = dt_cal_ranges[i].span;
-    M.items[0].label = "HF all bands"; M.items[1].label = "VHF / UHF"; M.items[2].label = "LoRa / 33cm";
+    M.items[0].label = TR("HF all bands", "HF 全波段"); M.items[1].label = "VHF / UHF"; M.items[2].label = TR("LoRa / 33cm", "LoRa / 33cm");
 #ifdef DT_V2
 #ifdef DT_F1
-    M.items[3].label = "1 to 1.3 GHz";
+    M.items[3].label = TR("1 to 1.3 GHz", "1 到 1.3 GHz");
 #else
-    M.items[3].label = "1 to 3 GHz";
+    M.items[3].label = TR("1 to 3 GHz", "1 到 3 GHz");
 #endif
 #endif
     M.n_items = DT_CAL_PRESETS;
-    if (dt_band >= 0) { M.items[DT_CAL_PRESETS].label = "This band only"; M.items[DT_CAL_PRESETS].value = dt_bands[dt_band].name; M.n_items = DT_CAL_PRESETS + 1; }
-    M.note = "You need the OPEN, SHORT and LOAD from the kit. Takes about a minute, and every band in the range is then ready to measure.";
-    dt_set_keys("MENU", "UP", "DOWN", "START");
+    if (dt_band >= 0) { M.items[DT_CAL_PRESETS].label = TR("This band only", "仅当前波段"); M.items[DT_CAL_PRESETS].value = dt_bands[dt_band].name; M.n_items = DT_CAL_PRESETS + 1; }
+    M.note = TR("You need the OPEN, SHORT and LOAD from the kit. Takes about a minute, and every band in the range is then ready to measure.", "需要包装内的开路、短路和负载校准件。约一分钟，之后该范围内所有波段即可测量。");
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("START", "开始"));
     break;
   case V_CAL_STEP:
     M.screen = DT_SCR_CAL_STEP; M.cal_name = dt_cal_name;
     M.cal_step = U.cal_step; M.cal_done_mask = U.cal_done; M.cal_warn = U.cal_warn; M.cal_busy = U.cal_busy;
     M.key_wide_last = 1;
-    if (U.cal_busy)      dt_set_keys("BACK", "MEASURING", NULL, NULL);
-    else if (U.cal_warn == 4) dt_set_keys("BACK", "IGNORE", "REDO OPEN", NULL);
-    else if (U.cal_warn) dt_set_keys("BACK", "IGNORE", "MEASURE AGAIN", NULL);
-    else                 dt_set_keys("BACK", "MEASURE", NULL, NULL);
+    if (U.cal_busy)      dt_set_keys(TR("BACK", "返回"), TR("MEASURING", "测量中"), NULL, NULL);
+    else if (U.cal_warn == 4) dt_set_keys(TR("BACK", "返回"), TR("IGNORE", "忽略"), TR("REDO OPEN", "重做开路"), NULL);
+    else if (U.cal_warn) dt_set_keys(TR("BACK", "返回"), TR("IGNORE", "忽略"), TR("MEASURE AGAIN", "重新测量"), NULL);
+    else                 dt_set_keys(TR("BACK", "返回"), TR("MEASURE", "测量"), NULL, NULL);
     break;
   case V_CAL_DONE: {
-    M.screen = DT_SCR_CAL_DONE; M.title = "CALIBRATE"; M.cal = 1; M.cal_save_bad = U.cal_save_bad;
+    M.screen = DT_SCR_CAL_DONE; M.title = TR("CALIBRATE", "校准"); M.cal = 1; M.cal_save_bad = U.cal_save_bad;
     M.cal_name = dt_cal_name; M.cal_lo = cal_frequency0; M.cal_hi = cal_frequency1; M.cal_points = cal_sweep_points;
     int first = -1, last = -1;
     for (int b = 0; b < DT_BAND_COUNT && M.cal_band_n < 12; b++)
@@ -666,59 +714,60 @@ static void dt_build_model(void) {
       M.cal_bands = span;
     } else M.cal_bands = "-";
     M.key_wide_last = 1;
-    dt_set_keys("MENU", "REDO", "ANTENNA CHECK", NULL);
+    dt_set_keys(TR("MENU", "菜单"), TR("REDO", "重做"), TR("ANTENNA CHECK", "天线检查"), NULL);
     break;
   }
   case V_SETTINGS: {
     static char bright[8];
     char *p = dt_fmt_uint(bright, config._brightness); p[0] = '%'; p[1] = 0;
-    M.screen = DT_SCR_LIST; M.title = "SETTINGS";
-    M.items[S_THEME].label = "Theme";               M.items[S_THEME].value = dt_themes[M.theme].name;
-    M.items[S_BRIGHT].label = "Brightness";         M.items[S_BRIGHT].value = bright;
+    M.screen = DT_SCR_LIST; M.title = TR("SETTINGS", "设置");
+    M.items[S_THEME].label = TR("Theme", "主题");               M.items[S_THEME].value = dt_themes[M.theme].name;
+    M.items[S_BRIGHT].label = TR("Brightness", "亮度");         M.items[S_BRIGHT].value = bright;
 #ifdef DT_V2
     // The SAA-2N's panel sits the other way round from the H4's: its upright
     // view is the alternative rotation, which the V2 host sets as its default
-    M.items[S_SCREEN].label = "Screen";             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? "Normal" : "Flipped";
+    M.items[S_SCREEN].label = TR("Screen", "屏幕");             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? TR("Normal", "正常") : TR("Flipped", "翻转");
 #else
-    M.items[S_SCREEN].label = "Screen";             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? "Flipped" : "Ports on top";
+    M.items[S_SCREEN].label = TR("Screen", "屏幕");             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? TR("Flipped", "翻转") : TR("Ports on top", "端口朝上");
 #endif
-    M.items[S_JOG].label = "Jog direction";         M.items[S_JOG].value = (DT_CFG_FLAGS & DT_FLAG_JOG_REV) ? "Reversed" : "Normal";
+    M.items[S_JOG].label = TR("Jog direction", "点动方向");         M.items[S_JOG].value = (DT_CFG_FLAGS & DT_FLAG_JOG_REV) ? TR("Reversed", "反向") : TR("Normal", "正常");
 #ifdef DT_FV2
-    M.items[S_TOUCH].label = "Touch calibration";   M.items[S_TOUCH].value = "3 crosses";
+    M.items[S_TOUCH].label = TR("Touch calibration", "触摸校准");   M.items[S_TOUCH].value = TR("3 crosses", "三点校准");
 #else
-    M.items[S_TOUCH].label = "Touch calibration";   M.items[S_TOUCH].value = "landscape";
+    M.items[S_TOUCH].label = TR("Touch calibration", "触摸校准");   M.items[S_TOUCH].value = TR("landscape", "横屏");
 #endif
-    M.items[S_BACKUP].label = "Back up to SD";       M.items[S_BACKUP].value = U.sel == S_BACKUP && U.sd_msg ? U.sd_msg : "calibrations";
-    M.items[S_RESTORE].label = "Restore from SD";    M.items[S_RESTORE].value = U.sd_armed ? "press again" :
-                                                     U.sel == S_RESTORE && U.sd_msg ? U.sd_msg : "replaces slots";
+    M.items[S_BACKUP].label = TR("Back up to SD", "备份到 SD");       M.items[S_BACKUP].value = U.sel == S_BACKUP && U.sd_msg ? U.sd_msg : TR("calibrations", "校准数据");
+    M.items[S_RESTORE].label = TR("Restore from SD", "从 SD 恢复");    M.items[S_RESTORE].value = U.sd_armed ? TR("press again", "再按一次") :
+                                                     U.sel == S_RESTORE && U.sd_msg ? U.sd_msg : TR("replaces slots", "覆盖槽位");
     M.items[S_RESTORE].value_warn = U.sd_armed;
-    M.items[S_REF].label = "Reference";             M.items[S_REF].value = (DT_CFG_FLAGS & DT_FLAG_Z75) ? "75 " OHM : "50 " OHM;
-    M.items[S_ITU].label = "ITU region";            M.items[S_ITU].value = dt_itu_name(dt_itu);
+    M.items[S_REF].label = TR("Reference", "参考阻抗");             M.items[S_REF].value = (DT_CFG_FLAGS & DT_FLAG_Z75) ? "75 " OHM : "50 " OHM;
+    M.items[S_ITU].label = TR("ITU region", "ITU 区域");            M.items[S_ITU].value = dt_itu_name(dt_itu);
     { static const char *const gen[3] = {"Si5351", "MS5351", "SWC5351"};
-      M.items[S_GEN].label = "Generator chip";      M.items[S_GEN].value = gen[config._band_mode < 3 ? config._band_mode : 0]; }
-    M.items[S_DFU].label = "Firmware update";       M.items[S_DFU].value = U.dfu_armed ? "press again" : "DFU mode";
+      M.items[S_GEN].label = TR("Generator chip", "信号源芯片");      M.items[S_GEN].value = gen[config._band_mode < 3 ? config._band_mode : 0]; }
+    M.items[S_DFU].label = TR("Firmware update", "固件升级");       M.items[S_DFU].value = U.dfu_armed ? TR("press again", "再按一次") : TR("DFU mode", "DFU 模式");
     M.items[S_DFU].value_warn = U.dfu_armed;
-    M.items[S_ABOUT].label = "About";
+    M.items[S_ABOUT].label = TR("About", "关于");
     M.n_items = S_COUNT;
     M.note = U.sel == S_BACKUP || U.sel == S_RESTORE
-           ? "Calibrations go to the card's DIPSTICK folder, one file per slot. Restore puts them back."
-           : U.sel == S_GEN ? "Must match the H4's oscillator chip (most new ones are MS5351). Wrong = bad readings above 300 MHz."
-           : U.sel == S_DFU ? "Press twice: the screen goes dark, ready for a new firmware over USB. Switch off and on to cancel."
-           : U.sel == S_REF ? "75 " OHM " for TV coax and 75 " OHM " antennas. Calibrate with the usual 50 " OHM " LOAD."
-           : U.sel == S_ITU ? "IARU Region 1 Europe/Africa, 2 Americas, 3 Asia-Pacific. Sets Antenna Check MODE targets and band edges."
-           : U.sel == S_TOUCH ? "Use the stylus or a fingernail, not a fingertip. A fingertip gives a rough calibration, and taps then land a little off."
+           ? TR("Calibrations go to the card's DIPSTICK folder, one file per slot. Restore puts them back.", "校准数据备份到卡上 DIPSTICK 文件夹，每槽一个文件。恢复可放回。")
+           : U.sel == S_GEN ? TR("Must match the H4's oscillator chip (most new ones are MS5351). Wrong = bad readings above 300 MHz.", "须与 H4 本振芯片一致（新机多为 MS5351）。选错会导致 300 MHz 以上读数不准。")
+           : U.sel == S_DFU ? TR("Press twice: the screen goes dark, ready for a new firmware over USB. Switch off and on to cancel.", "按两次：屏幕熄灭，等待通过 USB 刷入新固件。关机再开可取消。")
+           : U.sel == S_REF ? TR("75 " OHM " for TV coax and 75 " OHM " antennas. Calibrate with the usual 50 " OHM " LOAD.",
+         "75 " OHM " 用于电视同轴和 75 " OHM " 天线。校准仍照常用 50 " OHM " 负载。")
+           : U.sel == S_ITU ? TR("IARU Region 1 Europe/Africa, 2 Americas, 3 Asia-Pacific. Sets Antenna Check MODE targets and band edges.", "IARU 区域 1 欧洲/非洲，2 美洲，3 亚太。决定天线检查的模式目标和波段边缘。")
+           : U.sel == S_TOUCH ? TR("Use the stylus or a fingernail, not a fingertip. A fingertip gives a rough calibration, and taps then land a little off.", "请用触控笔或指甲，不要用指尖。指尖校准粗略，点击会偏。")
 #if defined(DT_FV2)
-           : "CHANGE steps through each setting. Jog direction swaps what the left and right keys do.";
+           : TR("CHANGE steps through each setting. Jog direction swaps what the left and right keys do.", "更改 切换每项设置。点动方向交换左右键的作用。");
 #elif defined(DT_V2)
-           : "CHANGE steps through each setting. Screen: change it if the picture is upside down.";
+           : TR("CHANGE steps through each setting. Screen: change it if the picture is upside down.", "更改 切换每项设置。屏幕反向时请更改它。");
 #else
-           : "CHANGE steps through each setting. Screen: pick Flipped if the picture is upside down with the ports on top.";
+           : TR("CHANGE steps through each setting. Screen: pick Flipped if the picture is upside down with the ports on top.", "更改 切换每项设置。端口朝上时若画面颠倒请选翻转。");
 #endif
-    dt_set_keys("MENU", "UP", "DOWN", "CHANGE");
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("CHANGE", "更改"));
     break;
   }
   case V_ABOUT:
-    M.screen = DT_SCR_ABOUT; M.title = "ABOUT";
+    M.screen = DT_SCR_ABOUT; M.title = TR("ABOUT", "关于");
     M.stamp = U.about_taps >= 5;                     // easter egg: tap the About screen 5 times
 #if defined(DT_FV2)
     M.version = dt_fv2_about[0] ? dt_fv2_about : DT_VERSION " \x80 " DT_FV2_NAME DT_FV2_VERSION;
@@ -727,10 +776,10 @@ static void dt_build_model(void) {
 #else
     M.version = DT_VERSION " \x80 NanoVNA-D 1.2.52";
 #endif
-    dt_set_keys("BACK", NULL, NULL, NULL);
+    dt_set_keys(TR("BACK", "返回"), NULL, NULL, NULL);
     break;
   case V_TUNE:
-    M.screen = DT_SCR_TUNE; M.title = "TUNE";
+    M.screen = DT_SCR_TUNE; M.title = TR("TUNE", "调谐");
     M.cal = U.tune_cal >= 0;
     M.uncal = U.tune_cal < 0;
     for (int b = 0; b < DT_BAND_COUNT; b++)
@@ -742,11 +791,11 @@ static void dt_build_model(void) {
       M.tune_best = U.tune_best;
       if (!(M.flags & DTM_OPEN) && !M.uncal) M.stars = dt_stars(U.tune_swr);
     }
-    dt_set_keys("MENU", "STEP", "\x81", "+");
-    M.keys[4] = "FREQ";
+    dt_set_keys(TR("MENU", "菜单"), TR("STEP", "步进"), "\x81", "+");
+    M.keys[4] = TR("FREQ", "频率");
     break;
   case V_CHART: {
-    static const char *const titles[DT_CHART_COUNT] = {"SWR CHART", "SMITH CHART", "R + jX CHART"};
+    static const char *const titles[DT_CHART_COUNT] = {TR("SWR CHART", "驻波曲线"), TR("SMITH CHART", "史密斯图"), TR("R + jX CHART", "R+jX 曲线")};
     M.screen = DT_SCR_CHART; M.title = titles[U.chart];
     M.chart = U.chart;
     M.band = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
@@ -776,8 +825,8 @@ static void dt_build_model(void) {
       M.swr = dt_swr_point(k);
       M.mk_f = getFrequency(k);
     }
-    M.note = !M.cal ? "NO CAL: readings are rough" : "Jog moves the marker. Push: next chart";
-    dt_set_keys(U.chart_adv ? "BACK" : "MENU", DT_KEY_DOWN, DT_KEY_UP, "CHART");
+    M.note = !M.cal ? TR("NO CAL: readings are rough", "未校准：读数粗略") : TR("Jog moves the marker. Push: next chart", "旋钮移动标记，按下切换图表");
+    dt_set_keys(U.chart_adv ? TR("BACK", "返回") : TR("MENU", "菜单"), DT_KEY_DOWN, DT_KEY_UP, TR("CHART", "图表"));
     break;
   }
   case V_CABLE: {
@@ -787,8 +836,8 @@ static void dt_build_model(void) {
     if (ci < 0 || ci >= DT_COAX_COUNT) ci = 0;
     float vf = dt_coax[ci].vf;
     const char *cname = dt_coax[ci].name;
-    if (!U.cab_pick && !U.vf_edit && dt_vf_on()) { vf = dt_vf_hh() / 100.0f; cname = "Custom"; }
-    M.screen = DT_SCR_CABLE; M.title = U.vf_edit ? "CUSTOM VF" : "CABLE CHECK";
+    if (!U.cab_pick && !U.vf_edit && dt_vf_on()) { vf = dt_vf_hh() / 100.0f; cname = TR("Custom", "自定义"); }
+    M.screen = DT_SCR_CABLE; M.title = U.vf_edit ? TR("CUSTOM VF", "自定义 VF") : TR("CABLE CHECK", "线缆检测");
     M.cal = dt_any_cal_slot() >= 0;
     M.cab_busy = U.cab_busy; M.cab_nocal = U.cab_nocal;
     M.cab_flags = U.cab.flags;
@@ -806,35 +855,35 @@ static void dt_build_model(void) {
     for (int i = 0; i < M.coax_n; i++) { M.coax_name[i] = dt_coax[i].name; M.coax_vf[i] = dt_coax[i].vf; }
     M.vf_edit = U.vf_edit; M.vf_n = U.vf_n; M.vf_d0 = U.vf_d0; M.vf_d1 = U.vf_d1;
     M.vf_key = U.vf_key; M.vf_err = U.vf_err;
-    if (U.vf_edit)       dt_set_keys("CANCEL", "OK", NULL, NULL);
-    else if (U.cab_pick) dt_set_keys("CANCEL", "CUSTOM", "SELECT", NULL);
-    else                 dt_set_keys("MENU", "COAX", M.cab_feet ? "M" : "FT", "TABLE");
-    if (!U.cab_pick && !U.vf_edit) M.keys[4] = "MEASURE";
+    if (U.vf_edit)       dt_set_keys(TR("CANCEL", "取消"), TR("OK", "确定"), NULL, NULL);
+    else if (U.cab_pick) dt_set_keys(TR("CANCEL", "取消"), TR("CUSTOM", "自定义"), TR("SELECT", "选择"), NULL);
+    else                 dt_set_keys(TR("MENU", "菜单"), TR("COAX", "同轴"), M.cab_feet ? "M" : "FT", TR("TABLE", "表格"));
+    if (!U.cab_pick && !U.vf_edit) M.keys[4] = TR("MEASURE", "测量");
     M.key_wide_last = 1;
     break;
   }
   case V_COAXT: {
     static char len[12], stepv[12];
     bool feet = !(DT_CFG_FLAGS & DT_FLAG_METRES);
-    M.screen = DT_SCR_COAXT; M.title = "COAX TEST";
+    M.screen = DT_SCR_COAXT; M.title = TR("COAX TEST", "同轴检测");
     M.cx_step = U.cx_step; M.cx_busy = U.cx_busy;
     M.cx_unit = feet ? "ft" : "m";
     if (U.cx_len10) { dt_fmt_fixed(len, U.cx_len10 / 10.0f, 1); M.cx_len = len; }
     { static const char *const st[3] = {"0.1", "1", "10"}; char *p = dt_cat(stepv, st[U.cx_lstep % 3]); p = dt_cat(p, " "); dt_cat(p, M.cx_unit); M.cx_stepv = stepv; }
     static const char *const msgs[] = {NULL,
-      "No reading: calibrate HF all bands first (and VHF/UHF for short cables).",
-      "Most of the signal is soaked up at the far end: take the antenna or load off.",
-      "Too long for this sweep to measure.",
-      "The far end doesn't read as a short. Check the short and press MEASURE again.",
-      "The far end reads as a short. Open it (if it is open, the cable has a fault) and press MEASURE again."};
+      TR("No reading: calibrate HF all bands first (and VHF/UHF for short cables).", "无读数：请先校准 HF 全波段（短线还需 VHF/UHF）。"),
+      TR("Most of the signal is soaked up at the far end: take the antenna or load off.", "大部分信号在末端被吸收：请取下天线或负载。"),
+      TR("Too long for this sweep to measure.", "太长，超出本次扫描范围。"),
+      TR("The far end doesn't read as a short. Check the short and press MEASURE again.", "末端读数不是短路。请检查短路后重新按测量。"),
+      TR("The far end reads as a short. Open it (if it is open, the cable has a fault) and press MEASURE again.", "末端读数为短路。请断开末端（若本已开路，说明线缆有故障）后重新按测量。")};
     M.cx_msg = U.cx_err < 6 ? msgs[U.cx_err] : NULL;
     M.cx_z0 = U.cx_z0; M.cx_delay = U.cx.delay / 2;
     float lm = dt_cx_len_m();
     M.cx_vf = lm > 0 && U.cx.delay > 0 ? 2.0f * lm / (DT_C_MPS * U.cx.delay) : 0;
-    if (U.cx_step == 0)      { dt_set_keys("BACK", "STEP", "\x81", "+"); M.keys[4] = "NEXT"; }
-    else if (U.cx_step < 3)  { dt_set_keys("BACK", "MEASURE", NULL, NULL); M.key_wide_last = 1; }
-    else if (dt_cx_vf_ok())  dt_set_keys("BACK", feet ? "M" : "FT", "AGAIN", "USE VF");
-    else                     dt_set_keys("BACK", feet ? "M" : "FT", "AGAIN", NULL);
+    if (U.cx_step == 0)      { dt_set_keys(TR("BACK", "返回"), TR("STEP", "步进"), "\x81", "+"); M.keys[4] = TR("NEXT", "下一步"); }
+    else if (U.cx_step < 3)  { dt_set_keys(TR("BACK", "返回"), TR("MEASURE", "测量"), NULL, NULL); M.key_wide_last = 1; }
+    else if (dt_cx_vf_ok())  dt_set_keys(TR("BACK", "返回"), feet ? "M" : "FT", TR("AGAIN", "再测"), TR("USE VF", "保存 VF"));
+    else                     dt_set_keys(TR("BACK", "返回"), feet ? "M" : "FT", TR("AGAIN", "再测"), NULL);
     break;
   }
   case V_CABLE_TBL: {
@@ -843,7 +892,7 @@ static void dt_build_model(void) {
     float len = DT_C_MPS * vf_now * U.cab.delay / 2;
     bool feet = !(DT_CFG_FLAGS & DT_FLAG_METRES);
     bool ok = (U.cab.flags & DT_CABLE_VALID) && !(U.cab.flags & DT_CABLE_LOADED) && !(U.cab.flags & DT_CABLE_ALIAS) && len > 0.5f;
-    M.screen = DT_SCR_LIST; M.title = "CABLE LOSS";
+    M.screen = DT_SCR_LIST; M.title = TR("CABLE LOSS", "线缆损耗");
     for (int i = 0; i < DT_LOSS_TBL; i++) {
       M.items[i].label = dt_loss_tbl[i].name;
       if (U.cab_tbl[i] < 0 || !U.cab.flags || (U.cab.flags & DT_CABLE_LOADED)) { M.items[i].value = "-"; continue; }
@@ -857,20 +906,20 @@ static void dt_build_model(void) {
     }
     M.n_items = DT_LOSS_TBL;
     M.sel = 0xFF;                                  // nothing to select
-    dt_set_keys("BACK", NULL, NULL, NULL);
+    dt_set_keys(TR("BACK", "返回"), NULL, NULL, NULL);
     break;
   }
   case V_KEYPAD:
-    M.screen = DT_SCR_KEYPAD; M.title = U.kp_target ? "ENTER TARGET" : "ENTER FREQUENCY";
+    M.screen = DT_SCR_KEYPAD; M.title = U.kp_target ? TR("ENTER TARGET", "输入目标频率") : TR("ENTER FREQUENCY", "输入频率");
     M.kp_text = U.kp;
     M.kp_err = U.kp_err;
-    if (U.kp_target) dt_set_keys("BACK", "RESET", "kHz", "MHz");      // RESET: the target back to the MODE's frequency
-    else             dt_set_keys("BACK", "kHz", "MHz", NULL);
+    if (U.kp_target) dt_set_keys(TR("BACK", "返回"), TR("RESET", "重置"), "kHz", "MHz");      // RESET: the target back to the MODE's frequency
+    else             dt_set_keys(TR("BACK", "返回"), "kHz", "MHz", NULL);
     break;
   case V_SAVED: {
     static char lbl[DT_SAVED_MAX][12];
     int n = dt_saved_count();
-    M.screen = DT_SCR_LIST; M.title = "SAVED RESULTS";
+    M.screen = DT_SCR_LIST; M.title = TR("SAVED RESULTS", "已存结果");
     for (int i = 0; i < n; i++) {
       const dt_saved_t *r = &DT_SAVED_AREA[i];
       char *p = lbl[i]; *p++ = '#'; p = dt_fmt_uint(p, r->seq); *p++ = ' '; *p++ = ' ';
@@ -883,11 +932,11 @@ static void dt_build_model(void) {
       M.items[i].value_warn = r->swr100 > 200;
     }
     M.n_items = n;
-    M.note = n ? "COMPARE lays the saved curve under a live sweep of the same band. The newest 10 are kept."
-               : "Nothing saved yet. In Antenna Check, press SAVE to keep a result to compare against later.";
+    M.note = n ? TR("COMPARE lays the saved curve under a live sweep of the same band. The newest 10 are kept.", "对比会把保存的曲线叠在同波段实时扫描下。仅保留最新 10 条。")
+               : TR("Nothing saved yet. In Antenna Check, press SAVE to keep a result to compare against later.", "还没有保存结果。在天线检查中按保存，留待以后对比。");
     M.key_wide_last = 1;
-    if (n) dt_set_keys("MENU", U.del_armed ? "DELETE?" : "DELETE", "COMPARE", NULL);
-    else   dt_set_keys("MENU", NULL, NULL, NULL);
+    if (n) dt_set_keys(TR("MENU", "菜单"), U.del_armed ? TR("DELETE?", "确认删除?") : TR("DELETE", "删除"), TR("COMPARE", "对比"), NULL);
+    else   dt_set_keys(TR("MENU", "菜单"), NULL, NULL, NULL);
     break;
   }
   }
@@ -1589,7 +1638,7 @@ static int dt_sd_restore(uint8_t mark) { (void)mark; return -1; }
 
 static void dt_sd_result(int n, const char *what) {
   static char msg[16];
-  if (n < 0) { U.sd_msg = "no card"; return; }
+  if (n < 0) { U.sd_msg = TR("no card", "无存储卡"); return; }
   char *p = dt_fmt_uint(msg, n); strcpy(p, what);
   U.sd_msg = msg;
 }
@@ -1672,7 +1721,7 @@ static void dt_kp_enter(uint32_t unit) {
   freq_t f = dt_kp_value(unit);
   if (U.kp_target) {                               // Antenna Check's TARGET: anywhere in the sweep on screen
     if (!U.kp[0]) { dt_go(V_CHECK, 0); return; }   // nothing typed: back unchanged
-    if (f < frequency0 || f > frequency1) { U.kp_err = "Outside this band's sweep"; U.dirty = true; return; }
+    if (f < frequency0 || f > frequency1) { U.kp_err = TR("Outside this band's sweep", "超出本波段扫描范围"); U.dirty = true; return; }
     dt_target_freq = f;
     dt_go(V_CHECK, 0);
     return;
@@ -1680,9 +1729,9 @@ static void dt_kp_enter(uint32_t unit) {
   if (!U.kp[0]) { dt_go(V_TUNE, 0); return; }      // nothing typed: back unchanged
   if (f < DT_KP_MIN || f > FREQUENCY_MAX) {
 #ifdef DT_V2
-    U.kp_err = f && f < DT_KP_MIN ? "Too low: 10 kHz or more" : "Too high for this unit";
+    U.kp_err = f && f < DT_KP_MIN ? TR("Too low: 10 kHz or more", "太低：至少 10 kHz") : TR("Too high for this unit", "超出本机频率上限");
 #else
-    U.kp_err = f && f < DT_KP_MIN ? "Too low: 10 kHz or more" : "Too high for the H4";
+    U.kp_err = f && f < DT_KP_MIN ? TR("Too low: 10 kHz or more", "太低：至少 10 kHz") : TR("Too high for the H4", "超出 H4 频率上限");
 #endif
     U.dirty = true;
     return;
@@ -1780,10 +1829,10 @@ static void dt_select(void) {
         ui_enter_dfu();
 #endif
         return;
-      case S_BACKUP:  U.sd_armed = 0; dt_sd_result(dt_sd_backup(), " saved"); U.dirty = true; return;
+      case S_BACKUP:  U.sd_armed = 0; dt_sd_result(dt_sd_backup(), TR(" saved", " 已保存")); U.dirty = true; return;
       case S_RESTORE:
         if (!U.sd_armed) { U.sd_armed = 1; U.sd_msg = NULL; U.dirty = true; return; }   // first press asks
-        U.sd_armed = 0; dt_sd_result(dt_sd_restore(0), " restored"); U.dirty = true; return;
+        U.sd_armed = 0; dt_sd_result(dt_sd_restore(0), TR(" restored", " 已恢复")); U.dirty = true; return;
       case S_ABOUT:  dt_go(V_ABOUT, 0); return;
     }
     dt_save_config();

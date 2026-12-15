@@ -27,6 +27,9 @@
  */
 #include <string.h>
 #include "hw.h"
+#ifdef DT_LANG_ZH
+#include "dt_cjk.h"
+#endif
 #ifndef DT_FV2_REVC
 #include "otm8009a_init.h"
 #include "lcd_panels.h"
@@ -299,9 +302,35 @@ static uint16_t blend(uint16_t fg, uint16_t bg, int a) {   /* a = 0..15 */
   return (uint16_t)(r << 11 | g << 5 | b);
 }
 
+// Next glyph of a string: the Latin font for single bytes, the CJK table for
+// what a UTF-8 sequence decodes to. Returns 0 for an unknown character.
+typedef struct { uint8_t w, h; int8_t xo, yo; uint8_t adv, bit1; const uint8_t *d; } tg_t;
+static int next_glyph(const dt_font_t *f, const char **sp, tg_t *t) {
+  const char *s = *sp;
+#ifdef DT_LANG_ZH
+  if ((uint8_t)*s >= 0xC0) {
+    const dt_cjk_glyph_t *g = dt_cjk_find(dt_utf8_cp(&s));
+    *sp = s;
+    if (!g) return 0;
+    t->w = DT_CJK_W; t->h = g->h; t->xo = 0; t->yo = g->yo; t->adv = DT_CJK_W;
+    t->bit1 = 1; t->d = dt_cjk13.bits + g->off;
+    return 1;
+  }
+#endif
+  uint8_t ch = (uint8_t)*s++;
+  *sp = s;
+  if (ch < f->first || ch > f->last) return 0;
+  const dt_glyph_t *g = &f->g[ch - f->first];
+  t->w = g->w; t->h = g->h; t->xo = g->xo; t->yo = g->yo; t->adv = g->adv;
+  t->bit1 = 0; t->d = f->bits + g->off;
+  return 1;
+}
+
 int text_width(const dt_font_t *f, const char *s) {
   int w = 0;
-  for (; *s; s++) { uint8_t c = *s; if (c >= f->first && c <= f->last) w += f->g[c - f->first].adv; }
+  tg_t t;
+  while (*s)
+    if (next_glyph(f, &s, &t)) w += t.adv;
   return w;
 }
 
@@ -324,17 +353,17 @@ void text(int x, int y, const dt_font_t *f, uint16_t fg, uint16_t bg, int align,
   uint16_t ramp[16];
   for (int a = 0; a < 16; a++) ramp[a] = blend(fg, bg, a);
   int top = 1 << 30, bot = -(1 << 30), lft = 1 << 30, rgt = -(1 << 30), cx = x;
-  for (const char *c = s; *c; c++) {                 /* bounding box of the inked area */
-    uint8_t ch = *c;
-    if (ch < f->first || ch > f->last) continue;
-    const dt_glyph_t *g = &f->g[ch - f->first];
-    if (g->w && g->h) {
-      if (cx + g->xo < lft) lft = cx + g->xo;
-      if (cx + g->xo + g->w > rgt) rgt = cx + g->xo + g->w;
-      if (y + g->yo < top) top = y + g->yo;
-      if (y + g->yo + g->h > bot) bot = y + g->yo + g->h;
+  tg_t t;
+  const char *p = s;
+  while (*p) {                                       /* bounding box of the inked area */
+    if (!next_glyph(f, &p, &t)) continue;
+    if (t.w && t.h) {
+      if (cx + t.xo < lft) lft = cx + t.xo;
+      if (cx + t.xo + t.w > rgt) rgt = cx + t.xo + t.w;
+      if (y + t.yo < top) top = y + t.yo;
+      if (y + t.yo + t.h > bot) bot = y + t.yo + t.h;
     }
-    cx += g->adv;
+    cx += t.adv;
   }
   if (lft < 0) lft = 0;
   if (top < 0) top = 0;
@@ -347,16 +376,15 @@ void text(int x, int y, const dt_font_t *f, uint16_t fg, uint16_t bg, int align,
 #else
   memset(tbuf, 0, (size_t)(bw * bh));
 #endif
-  for (; *s; s++) {
-    uint8_t ch = *s;
-    if (ch < f->first || ch > f->last) continue;
-    const dt_glyph_t *g = &f->g[ch - f->first];
-    int w = g->w, h = g->h, gx = x + g->xo - lft, gy = y + g->yo - top;
-    x += g->adv;
-    const uint8_t *d = f->bits + g->off;
+  while (*s) {
+    if (!next_glyph(f, &s, &t)) continue;
+    int w = t.w, h = t.h, gx = x + t.xo - lft, gy = y + t.yo - top;
+    x += t.adv;
+    const uint8_t *d = t.d;
     for (int pos = 0, n = w * h; pos < n;) {
       int a, run;
-      if (!f->rle) { a = (pos & 1) ? (d[pos >> 1] & 15) : (d[pos >> 1] >> 4); run = 1; }
+      if (t.bit1) { a = (d[pos >> 3] & (0x80 >> (pos & 7))) ? 15 : 0; run = 1; }
+      else if (!f->rle) { a = (pos & 1) ? (d[pos >> 1] & 15) : (d[pos >> 1] >> 4); run = 1; }
       else { uint8_t v = *d++; a = v >> 4; run = (v & 15) + 1; }
       for (int k = 0; k < run && pos < n; k++, pos++) {
         int px = gx + pos % w, py = gy + pos / w;

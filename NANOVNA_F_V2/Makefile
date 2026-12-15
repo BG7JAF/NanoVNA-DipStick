@@ -20,7 +20,7 @@ CFLAGS  = -mcpu=cortex-m3 -mthumb -O2 -ffunction-sections -fdata-sections -fno-s
           -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -std=gnu11 $(DEFS) -I. -I.. -I../vna_modules
 LDFLAGS = -T $(LD) -nostartfiles -Wl,--gc-sections -specs=nano.specs -specs=nosys.specs
 SRCS    = dipstick.c hw.c $(RF) startup.c dt_fonts_x15.c ../vna_modules/dt_screens.c ../vna_modules/dt_gfx.c
-VERSION = V0.21
+VERSION = V0.22
 OUT     = build/NanoVNA-$(BOARD)_DipStick-$(VERSION)
 V3VERSION = V0.2
 ifeq ($(V3),1)
@@ -29,9 +29,19 @@ LD      = link_v3.ld
 RF      = rf_v3.c
 OUT     = build/NanoVNA-FV3_DipStick-$(V3VERSION)
 endif
+# ZH=1: Chinese UI (FV2 and Rev.C). Strings come from TR("English", "中文") in
+# vna_modules/dt_ui.c, dt_screens.c and dipstick.c; the glyph table dt_cjk.c is
+# generated from those sources with tools/dtfont_zh.py after changing any text:
+#   python3 ../tools/dtfont_zh.py ../vna_modules/dt_ui.c ../vna_modules/dt_screens.c \
+#       dipstick.c ../vna_modules/dt_analyzer.c      (run from NANOVNA_F_V2/)
+ifeq ($(ZH),1)
+DEFS   += -DDT_LANG_ZH
+SRCS   += dt_cjk.c
+OUT    = build/NanoVNA-$(BOARD)_DipStick-$(VERSION)-zh
+endif
 
 all: $(OUT).bin
-$(OUT).elf: $(SRCS) callsign.c hw.h rf.h otm8009a_init.h lcd_panels.h $(LD) ../vna_modules/dt_ui.c ../vna_modules/dt_analyzer.c
+$(OUT).elf: $(SRCS) callsign.c hw.h rf.h otm8009a_init.h lcd_panels.h $(LD) ../vna_modules/dt_ui.c ../vna_modules/dt_analyzer.c dt_cjk.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) -lm
 $(OUT).bin: $(OUT).elf

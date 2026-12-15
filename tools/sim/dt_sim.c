@@ -368,11 +368,30 @@ static void tap(int x, int y) {   // portrait coordinates -> landscape touch (de
   q_touch_x = y; q_touch_y = LCD_HEIGHT - 1 - x; q_touch_phase = 1;
   operation_requested |= OP_TOUCH; dt_ui_input(); loop_once();
 }
+#ifdef DT_LANG_ZH
+// The Chinese build sends Chinese labels: map the test's English key names
+static const char *zh_key(const char *l) {
+  static const struct { const char *en, *zh; } m[] = {
+    {"BACK","返回"},{"MENU","菜单"},{"UP","上"},{"DOWN","下"},{"OPEN","打开"},{"SELECT","选择"},
+    {"START","开始"},{"SAVE","保存"},{"CAL","校准"},{"CLEAR","清除"},{"BAND","波段"},
+    {"GROUP","分组"},{"SCAN","扫描"},{"STEP","步进"},{"CHART","图表"},{"COAX","同轴"},
+    {"MEASURE","测量"},{"TABLE","表格"},{"CUSTOM","自定义"},{"CANCEL","取消"},{"OK","确定"},
+    {"AGAIN","再测"},{"NEXT","下一步"},{"FREQ","频率"},{"CHANGE","更改"},{"RESET","重置"},
+    {"DELETE","删除"},{"DELETE?","确认删除?"},{"COMPARE","对比"},{"REDO","重做"},
+    {"REDO OPEN","重做开路"},{"MEASURE AGAIN","重新测量"},{"IGNORE","忽略"},{"MEASURING","测量中"},
+    {"USE VF","保存 VF"},
+  };
+  for (unsigned i = 0; i < sizeof m / sizeof m[0]; i++) if (!strcmp(m[i].en, l)) return m[i].zh;
+  return l;
+}
+#else
+#define zh_key(l) (l)
+#endif
 // Press the soft key with this label (by name, so a test still presses the same key when the layout changes)
 static void keyl(const char *label) {
   dt_build_model();
   int k = -1, x = -1;
-  for (int i = 0; i < 5 && M.keys[i]; i++) if (!strcmp(M.keys[i], label)) k = i;
+  for (int i = 0; i < 5 && M.keys[i]; i++) if (!strcmp(M.keys[i], zh_key(label))) k = i;
   for (int px = 0; k >= 0 && px < 320; px++) if (dt_key_at(&M, px) == k) { x = px + 10; break; }
   if (x < 0) { printf("  FAIL no key \"%s\" on view %s\n", label, view_name[U.view]); fails++; return; }
   tap(x, DT_KEYS_Y + 16);

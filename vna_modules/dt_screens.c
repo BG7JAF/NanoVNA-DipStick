@@ -113,7 +113,7 @@ static void status_bar(const dt_model_t *m) {
     dt_vline(r, 0, h, 1, T->border);
   }
   if (m->cal >= 0) {
-    const char *s = m->cal == 2 ? "STARTER" : m->cal ? "CAL OK" : "NO CAL";
+    const char *s = m->cal == 2 ? TR("STARTER", "简易") : m->cal ? TR("CAL OK", "已校准") : TR("NO CAL", "未校准");
     w = dt_text_width(&dt_font_small, s) + 12;
     r -= w;
     dt_text(r + 6, 5, &dt_font_small, m->cal == 1 ? T->text : T->warn, DT_LEFT, s);
@@ -200,12 +200,19 @@ static void highlight(int y, int h, dt_color_t bar) {
 
 // Word-wrapped text, returns the height used
 static int wrap(int x, int y, int w, const dt_font_t *f, dt_color_t c, const char *s, int line_h) {
-  char line[64];
+  char line[96];
   int lines = 0;
   while (*s) {
     int len = 0, fit = 0;
-    while (s[len] && len < 63) {
-      if (s[len] == ' ') {
+    while (s[len] && len < 95) {
+      // A line may end at a space; in Chinese text also before any multi-byte
+      // character and right after one (never inside a UTF-8 sequence).
+      if (s[len] == ' '
+#ifdef DT_LANG_ZH
+          || (uint8_t)s[len] >= 0xC0
+          || (len && (uint8_t)s[len - 1] >= 0x80 && (uint8_t)s[len] < 0x80)
+#endif
+         ) {
         memcpy(line, s, len); line[len] = 0;
         if (dt_text_width(f, line) > w) break;
         fit = len;
@@ -228,12 +235,17 @@ static int wrap(int x, int y, int w, const dt_font_t *f, dt_color_t c, const cha
 
 // Number of lines wrap() would use
 static int wrap_lines(int w, const dt_font_t *f, const char *s) {
-  char line[64];
+  char line[96];
   int lines = 0;
   while (*s) {
     int len = 0, fit = 0;
-    while (s[len] && len < 63) {
-      if (s[len] == ' ') {
+    while (s[len] && len < 95) {
+      if (s[len] == ' '
+#ifdef DT_LANG_ZH
+          || (uint8_t)s[len] >= 0xC0
+          || (len && (uint8_t)s[len - 1] >= 0x80 && (uint8_t)s[len] < 0x80)
+#endif
+         ) {
         memcpy(line, s, len); line[len] = 0;
         if (dt_text_width(f, line) > w) break;
         fit = len;
@@ -372,24 +384,24 @@ static void build_check(const dt_model_t *m) {
   // Hero row: big SWR
   int y = DT_STATUS_H, h = 100;
   highlight(y, h, T->accent);
-  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, "SWR AT TARGET");
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, TR("SWR AT TARGET", "目标处驻波"));
   if (!(m->flags & DTM_VALID)) {
-    dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, "Sweeping...");
+    dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, TR("Sweeping...", "扫描中..."));
   } else if (m->flags & DTM_OPEN) {
-    dt_text(18, y + 26, &dt_font_title, T->warn, DT_LEFT, "No load");
-    dt_text(18, y + 64, &dt_font_body, T->para, DT_LEFT, "Check coax and connector");
+    dt_text(18, y + 26, &dt_font_title, T->warn, DT_LEFT, TR("No load", "无负载"));
+    dt_text(18, y + 64, &dt_font_body, T->para, DT_LEFT, TR("Check coax and connector", "检查同轴和接头"));
   } else {
     float ts = m->t_swr;                             // the big number: SWR where you'll operate
     if (ts < 9.995f) dt_fmt_fixed(b1, ts, 2); else strcpy(b1, "HI");
     dt_text(14, y + 4, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
     const char *tag; dt_color_t tc;
-    if (m->flags & DTM_FLAT)   { tag = "FLAT"; tc = T->warn; }
-    else if (ts <= 1.5f)       { tag = "GOOD"; tc = T->good; }
-    else if (ts <= 2.0f)       { tag = "OK";   tc = T->text; }
-    else                       { tag = "HIGH"; tc = T->warn; }
+    if (m->flags & DTM_FLAT)   { tag = TR("FLAT", "平坦"); tc = T->warn; }
+    else if (ts <= 1.5f)       { tag = TR("GOOD", "良好"); tc = T->good; }
+    else if (ts <= 2.0f)       { tag = TR(TR("OK", "确定"), "尚可");   tc = T->text; }
+    else                       { tag = TR("HIGH", "偏高"); tc = T->warn; }
     dt_text(DT_W - 14, y + 26, &dt_font_big, tc, DT_RIGHT, tag);
     dt_text(DT_W - 14, y + 56, &dt_font_small, T->muted, DT_RIGHT, m->ref_label ? m->ref_label :
-            ts <= 1.5f ? "under 1.5 : 1" : ts <= 2.0f ? "under 2 : 1" : "over 2 : 1");
+            ts <= 1.5f ? TR("under 1.5 : 1", "低于 1.5 : 1") : ts <= 2.0f ? TR("under 2 : 1", "低于 2 : 1") : TR("over 2 : 1", "高于 2 : 1"));
     if (m->stars && !(m->flags & DTM_FLAT)) rating(DT_W - 14, y + 75, 14, m->stars);
   }
   y += h;
@@ -400,53 +412,53 @@ static void build_check(const dt_model_t *m) {
   dt_color_t bc = T->text;
   if (ok) {
     char *p = m->swr < 9.995f ? dt_fmt_fixed(b1, m->swr, 2) : cat(b1, "HI");
-    if (m->flags & DTM_DIP_BELOW)      { cat(p, " at low edge");  bc = T->warn; }
-    else if (m->flags & DTM_DIP_ABOVE) { cat(p, " at high edge"); bc = T->warn; }
-    else { p = cat(p, " at "); dt_fmt_freq(p, m->f_dip); }
+    if (m->flags & DTM_DIP_BELOW)      { cat(p, TR(" at low edge", " 低于下限"));  bc = T->warn; }
+    else if (m->flags & DTM_DIP_ABOVE) { cat(p, TR(" at high edge", " 高于上限")); bc = T->warn; }
+    else { p = cat(p, TR(" at ", " @ ")); dt_fmt_freq(p, m->f_dip); }
   }
-  row(y, rh, "BEST SWR", ok ? dt_strdup(b1) : "-", bc); y += rh;
+  row(y, rh, TR("BEST SWR", "最佳驻波"), ok ? dt_strdup(b1) : "-", bc); y += rh;
   if (ok) {
     char *p = dt_fmt_fixed(b1, m->t_r, 1);
     p = cat(p, m->t_x < 0 ? " " MINUS " j" : " + j");
     p = dt_fmt_fixed(p, m->t_x < 0 ? -m->t_x : m->t_x, 1);
     cat(p, " " OHM);
   }
-  row(y, rh, "Z AT TARGET", ok ? dt_strdup(b1) : "-", T->text); y += rh;
+  row(y, rh, TR("Z AT TARGET", "目标阻抗"), ok ? dt_strdup(b1) : "-", T->text); y += rh;
   if (m->flags & DTM_BW_VALID) {
     char *p = b1;
     if (m->flags & (DTM_BW_EDGE_LO | DTM_BW_EDGE_HI)) *p++ = '>';
     dt_fmt_freq(p, m->bw);
-  } else strcpy(b1, "none");
-  row(y, rh, "2:1 WIDTH", ok ? dt_strdup(b1) : "-", T->text); y += rh;
+  } else strcpy(b1, TR("none", "无"));
+  row(y, rh, TR("2:1 WIDTH", "2:1 带宽"), ok ? dt_strdup(b1) : "-", T->text); y += rh;
   if (ok && m->band_hi > m->band_lo) {
     char *p = dt_fmt_fixed(b1, m->swr_edge_lo, 2);
     p = cat(p, "  " MDOT "  ");
     dt_fmt_fixed(p, m->swr_edge_hi, 2);
-    row(y, rh, "BAND EDGES", dt_strdup(b1), T->text);
-  } else row(y, rh, "BAND EDGES", "-", T->text);
+    row(y, rh, TR("BAND EDGES", "波段边缘"), dt_strdup(b1), T->text);
+  } else row(y, rh, TR("BAND EDGES", "波段边缘"), "-", T->text);
   y += rh;
   dt_fmt_freq(b2, m->target);
   { // drawn as a field, so it reads as something to tap
     const char *tv = dt_strdup(b2);
     int tw = dt_text_width(&dt_font_body, tv) + 16;
     dt_frame(DT_W - 6 - tw, y + 3, tw, rh - 7, 1, T->accent);
-    row(y, rh, "TARGET (TAP TO TYPE)", tv, T->accent_text); y += rh;
+    row(y, rh, TR("TARGET (TAP TO TYPE)", "目标频率(点击输入)"), tv, T->accent_text); y += rh;
   }
   // MODE is a sub of TARGET: indented, snaps the target into that band-plan segment
-  row_at(y, DT_CHECK_MODE_H, 32, "MODE (TAP OR PUSH)", m->mode ? m->mode : "-", T->accent_text); y += DT_CHECK_MODE_H;
+  row_at(y, DT_CHECK_MODE_H, 32, TR("MODE (TAP OR PUSH)", "模式(点击或按下)"), m->mode ? m->mode : "-", T->accent_text); y += DT_CHECK_MODE_H;
   // Action row: trim hint
   int ah = 41;
   if (m->uncal) {
-    dt_text(18, y + 5, &dt_font_bodyb, T->warn, DT_LEFT, "NOT CALIBRATED");
-    dt_text(18, y + 22, &dt_font_small, T->muted, DT_LEFT, "Readings are rough. Press CAL to calibrate.");
+    dt_text(18, y + 5, &dt_font_bodyb, T->warn, DT_LEFT, TR("NOT CALIBRATED", "未校准"));
+    dt_text(18, y + 22, &dt_font_small, T->muted, DT_LEFT, TR("Readings are rough. Press CAL to calibrate.", "读数粗略，按 CAL 校准。"));
   } else if (ok && !(m->flags & DTM_FLAT)) {
     float ratio = (float)m->f_dip / (float)m->target;
     float pct = (ratio < 1.0f ? 1.0f - ratio : ratio - 1.0f) * 100.0f;
     const char *what; int dir = 0;
-    if (m->flags & DTM_DIP_BELOW)      { what = "SHORTEN"; dir = -1; b1[0] = 0; }
-    else if (m->flags & DTM_DIP_ABOVE) { what = "LENGTHEN"; dir = 1; b1[0] = 0; }
-    else if (pct < 0.3f)               { what = "ON TARGET"; b1[0] = 0; }
-    else { what = ratio < 1.0f ? "SHORTEN " : "LENGTHEN "; dir = ratio < 1.0f ? -1 : 1;
+    if (m->flags & DTM_DIP_BELOW)      { what = TR("SHORTEN", "缩短"); dir = -1; b1[0] = 0; }
+    else if (m->flags & DTM_DIP_ABOVE) { what = TR("LENGTHEN", "加长"); dir = 1; b1[0] = 0; }
+    else if (pct < 0.3f)               { what = TR("ON TARGET", "已对准"); b1[0] = 0; }
+    else { what = ratio < 1.0f ? TR("SHORTEN ", "缩短 ") : TR("LENGTHEN ", "加长 "); dir = ratio < 1.0f ? -1 : 1;
            char *p = dt_fmt_fixed(b1, pct, 1); cat(p, "%"); }
     char line[24]; strcpy(line, what); strcat(line, b1);
     int tx = 18;
@@ -455,17 +467,17 @@ static void build_check(const dt_model_t *m) {
     if (!dir)    { check_mark(16, y + ah / 2 - 7, 14, 3, T->good); tx = 40; }
     dt_text(tx, y + (ah - dt_font_big.height) / 2, &dt_font_big, dir ? T->accent_text : T->good, DT_LEFT, dt_strdup(line));
     if (m->flags & (DTM_DIP_BELOW | DTM_DIP_ABOVE)) {
-      dt_text(DT_W - 14, y + 7, &dt_font_small, T->muted, DT_RIGHT, "dip is outside");
-      dt_text(DT_W - 14, y + 21, &dt_font_small, T->muted, DT_RIGHT, "the sweep");
+      dt_text(DT_W - 14, y + 7, &dt_font_small, T->muted, DT_RIGHT, TR("dip is outside", "谷点超出"));
+      dt_text(DT_W - 14, y + 21, &dt_font_small, T->muted, DT_RIGHT, TR("the sweep", "扫描范围"));
     } else if (dir) {
       uint32_t diff = m->f_dip > m->target ? m->f_dip - m->target : m->target - m->f_dip;
-      char *p = cat(b2, "dip is "); dt_fmt_freq(p, diff);
+      char *p = cat(b2, TR("dip is ", "谷点在 ")); dt_fmt_freq(p, diff);
       dt_text(DT_W - 14, y + 7, &dt_font_small, T->muted, DT_RIGHT, dt_strdup(b2));
-      dt_text(DT_W - 14, y + 21, &dt_font_small, T->muted, DT_RIGHT, dir < 0 ? "below target" : "above target");
+      dt_text(DT_W - 14, y + 21, &dt_font_small, T->muted, DT_RIGHT, dir < 0 ? TR("below target", "低于目标") : TR("above target", "高于目标"));
     }
   } else if (ok) {
-    dt_text(18, y + 5, &dt_font_bodyb, T->para, DT_LEFT, "NO DIP");
-    dt_text(18, y + 22, &dt_font_small, T->muted, DT_LEFT, "Broadband antenna, dummy load or lossy coax.");
+    dt_text(18, y + 5, &dt_font_bodyb, T->para, DT_LEFT, TR("NO DIP", "无谷点"));
+    dt_text(18, y + 22, &dt_font_small, T->muted, DT_LEFT, TR("Broadband antenna, dummy load or lossy coax.", "宽带天线、假负载或高损耗同轴。"));
   }
   dt_hline(0, y + ah - 1, DT_W, 2, T->border);
   // Graph
@@ -521,18 +533,18 @@ static void build_tune(const dt_model_t *m) {
   bool ok = (m->flags & DTM_VALID) && !(m->flags & DTM_OPEN);
   // Hero: SWR, verdict, best seen
   highlight(y, h, T->accent);
-  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, "SWR");
-  if (!(m->flags & DTM_VALID)) dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, "Measuring...");
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, TR("SWR", "驻波"));
+  if (!(m->flags & DTM_VALID)) dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, TR("Measuring...", "测量中..."));
   else if (m->flags & DTM_OPEN) {
-    dt_text(18, y + 26, &dt_font_title, T->warn, DT_LEFT, "No load");
-    dt_text(18, y + 64, &dt_font_body, T->para, DT_LEFT, "Check coax and connector");
+    dt_text(18, y + 26, &dt_font_title, T->warn, DT_LEFT, TR("No load", "无负载"));
+    dt_text(18, y + 64, &dt_font_body, T->para, DT_LEFT, TR("Check coax and connector", "检查同轴和接头"));
   } else {
     if (m->swr < 9.995f) dt_fmt_fixed(b1, m->swr, 2); else strcpy(b1, "HI");
     dt_text(14, y + 4, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
-    const char *tag = m->swr <= 1.5f ? "GOOD" : m->swr <= 2.0f ? "OK" : "HIGH";
+    const char *tag = m->swr <= 1.5f ? TR("GOOD", "良好") : m->swr <= 2.0f ? TR(TR("OK", "确定"), "尚可") : TR("HIGH", "偏高");
     dt_text(DT_W - 14, y + 26, &dt_font_big, m->swr <= 1.5f ? T->good : m->swr <= 2.0f ? T->text : T->warn, DT_RIGHT, tag);
     if (m->tune_best > 0.0f && m->tune_best < 9.995f) {
-      char *p = cat(b1, "best "); dt_fmt_fixed(p, m->tune_best, 2);
+      char *p = cat(b1, TR("best ", "最佳 ")); dt_fmt_fixed(p, m->tune_best, 2);
       dt_text(DT_W - 14, y + 56, &dt_font_small, T->muted, DT_RIGHT, dt_strdup(b1));
     }
     if (m->stars) rating(DT_W - 14, y + 75, 14, m->stars);
@@ -541,25 +553,25 @@ static void build_tune(const dt_model_t *m) {
   // Detail rows
   int rh = 29;
   dt_fmt_freq(b1, m->tune_f);
-  row(y, rh, "FREQUENCY", dt_strdup(b1), T->accent_text); y += rh;
+  row(y, rh, TR("FREQUENCY", "频率"), dt_strdup(b1), T->accent_text); y += rh;
   dt_fmt_freq(b1, m->tune_step);
-  row(y, rh, "STEP", dt_strdup(b1), T->text); y += rh;
+  row(y, rh, TR("STEP", "步进"), dt_strdup(b1), T->text); y += rh;
   if (ok) {
     char *p = dt_fmt_fixed(b1, m->r, 1);
     p = cat(p, m->x < 0 ? " " MINUS " j" : " + j");
     p = dt_fmt_fixed(p, m->x < 0 ? -m->x : m->x, 1);
     cat(p, " " OHM);
   }
-  row(y, rh, "IMPEDANCE", ok ? dt_strdup(b1) : "-", T->text); y += rh;
-  const char *lc_label = "SERIES L / C";
+  row(y, rh, TR("IMPEDANCE", "阻抗"), ok ? dt_strdup(b1) : "-", T->text); y += rh;
+  const char *lc_label = TR("SERIES L / C", "串联 L / C");
   if (ok) {
     float w = 6.2831853f * (float)m->tune_f, ax = m->x < 0 ? -m->x : m->x;
-    if (ax < 0.5f) strcpy(b1, "resonant");
+    if (ax < 0.5f) strcpy(b1, TR("resonant", "谐振"));
     else if (m->x > 0) {                               // inductive
-      float l = m->x / w * 1e9f; lc_label = "SERIES L";
+      float l = m->x / w * 1e9f; lc_label = TR("SERIES L", "串联 L");
       char *p = dt_fmt_fixed(b1, l >= 1000.0f ? l / 1000.0f : l, l >= 1000.0f ? 2 : 0); cat(p, l >= 1000.0f ? " uH" : " nH");
     } else {                                           // capacitive
-      float c = 1e12f / (w * ax); lc_label = "SERIES C";
+      float c = 1e12f / (w * ax); lc_label = TR("SERIES C", "串联 C");
       char *p = dt_fmt_fixed(b1, c >= 1000.0f ? c / 1000.0f : c, c >= 1000.0f ? 2 : 0); cat(p, c >= 1000.0f ? " nF" : " pF");
     }
   }
@@ -568,7 +580,7 @@ static void build_tune(const dt_model_t *m) {
     float g = (m->swr - 1.0f) / (m->swr + 1.0f);
     if (g > 0.0001f) { char *p = dt_fmt_fixed(b1, -20.0f * log10f(g), 1); cat(p, " dB"); } else strcpy(b1, "> 80 dB");
   }
-  row(y, rh, "RETURN LOSS", ok ? dt_strdup(b1) : "-", T->text); y += rh;
+  row(y, rh, TR("RETURN LOSS", "回波损耗"), ok ? dt_strdup(b1) : "-", T->text); y += rh;
   if (ok) {                                           // |Z|, phase and Q of the impedance
     float z = sqrtf(m->r * m->r + m->x * m->x), ph = atan2f(m->x, m->r) * 57.29578f;
     char *p = dt_fmt_fixed(b1, z, z < 100 ? 1 : 0); p = cat(p, " " OHM "  ");
@@ -577,11 +589,11 @@ static void build_tune(const dt_model_t *m) {
     float q = m->r > 0.01f ? (m->x < 0 ? -m->x : m->x) / m->r : 999;
     dt_fmt_fixed(p, q > 999 ? 999 : q, q < 10 ? 2 : 1);
   }
-  row(y, rh, "|Z|  PHASE  Q", ok ? dt_strdup(b1) : "-", T->text); y += rh;
+  row(y, rh, TR("|Z|  PHASE  Q", "|Z| 相位 Q"), ok ? dt_strdup(b1) : "-", T->text); y += rh;
   // SWR meter
   y += 8;
   int x0 = 18, w = DT_W - 36, bh = 22;
-  dt_text(x0, y, &dt_font_small, T->muted, DT_LEFT, "SWR METER");
+  dt_text(x0, y, &dt_font_small, T->muted, DT_LEFT, TR("SWR METER", "驻波表"));
   y += 20;
   dt_rect(x0, y, w, bh, T->panel);
   if (ok) {
@@ -598,42 +610,43 @@ static void build_tune(const dt_model_t *m) {
   }
   y += bh + 30;
   if (m->uncal) {
-    dt_text(18, y, &dt_font_bodyb, T->warn, DT_LEFT, "NOT CALIBRATED HERE");
-    dt_text(18, y + 18, &dt_font_small, T->muted, DT_LEFT, "No calibration covers this frequency.");
+    dt_text(18, y, &dt_font_bodyb, T->warn, DT_LEFT, TR("NOT CALIBRATED HERE", "此频段未校准"));
+    dt_text(18, y + 18, &dt_font_small, T->muted, DT_LEFT, TR("No calibration covers this frequency.", "没有覆盖此频率的校准。"));
   } else
-    wrap(18, y, DT_W - 36, &dt_font_small, T->para, "FREQ or tap the frequency to type one. Jog or " MINUS " / + moves it, STEP sets the step. White line: best SWR seen.", 15);
+    wrap(18, y, DT_W - 36, &dt_font_small, T->para, TR("FREQ or tap the frequency to type one. Jog or " MINUS " / + moves it, STEP sets the step. White line: best SWR seen.",
+                "按频率或点击频率输入。点动或 " MINUS " / + 调整，STEP 设置步进。白线：本次最佳驻波。"), 15);
 }
 
-static const char *const cal_part[3] = {"OPEN", "SHORT", "LOAD"};
+static const char *const cal_part[3] = {TR("OPEN", "开路"), TR("SHORT", "短路"), TR("LOAD", "负载")};
 
 #if defined(DT_HOST_PORT_ARROW)
 #include "dt_port_arrow.h"   // the host's own picture of its ports: port_arrow() and DT_PORT1_HINT
 #elif defined(DT_FV2)
 static void port_arrow(void) {
   // NanoVNA-F V2: say which port, without pointing (the unit can be held more than one way)
-  dt_text(DT_W / 2, 26, &dt_font_big, T->accent_text, DT_CENTER, "PORT 1");
-  dt_text(DT_W / 2, 54, &dt_font_small, T->muted, DT_CENTER, "S11 " MDOT " PORT 2 is not used");
+  dt_text(DT_W / 2, 26, &dt_font_big, T->accent_text, DT_CENTER, TR("PORT 1", "端口 1"));
+  dt_text(DT_W / 2, 54, &dt_font_small, T->muted, DT_CENTER, TR("S11 " MDOT " PORT 2 is not used", "S11 " MDOT " 端口 2 未使用"));
 }
-#define DT_PORT1_HINT "Screw the OPEN onto PORT 1. Finger-tight is enough."
+#define DT_PORT1_HINT TR("Screw the OPEN onto PORT 1. Finger-tight is enough.", "把开路器拧到端口 1，手指拧紧即可。")
 #else
-#define DT_PORT1_HINT "Screw the OPEN onto PORT 1, the connector the arrow points at. Finger-tight is enough."
+#define DT_PORT1_HINT TR("Screw the OPEN onto PORT 1, the connector the arrow points at. Finger-tight is enough.", "把开路器拧到端口 1（箭头所指的接头），手指拧紧即可。")
 static void port_arrow(void) {
   // H4 held with the ports on top: PORT 1 (S11) top right, PORT 2 top left
   static const int16_t arrow[] = {281, 2, 305, 32, 291, 32, 291, 84, 271, 84, 271, 32, 257, 32};
   dt_poly(arrow, 7, T->accent);
-  dt_text(250, 34, &dt_font_big, T->accent_text, DT_RIGHT, "PORT 1");
-  dt_text(250, 60, &dt_font_small, T->muted, DT_RIGHT, "S11 " MDOT " top right");
+  dt_text(250, 34, &dt_font_big, T->accent_text, DT_RIGHT, TR("PORT 1", "端口 1"));
+  dt_text(250, 60, &dt_font_small, T->muted, DT_RIGHT, TR("S11 " MDOT " top right", "S11 " MDOT " 右上"));
   dt_rect(53, 0, 16, 9, T->border);
   dt_rect(57, 9, 8, 5, T->border);
-  dt_text(61, 20, &dt_font_small, T->muted, DT_CENTER, "PORT 2");
-  dt_text(61, 34, &dt_font_small, T->muted, DT_CENTER, "not used");
+  dt_text(61, 20, &dt_font_small, T->muted, DT_CENTER, TR("PORT 2", "端口 2"));
+  dt_text(61, 34, &dt_font_small, T->muted, DT_CENTER, TR("not used", "未使用"));
 }
 #endif
 
 static void cal_header(const dt_model_t *m, int y, const char *right) {
   char b[48], *p;
   dt_hline(0, y, DT_W, 1, T->border);
-  p = cat(b, "CALIBRATE " MDOT " ");
+  p = cat(b, TR("CALIBRATE " MDOT " ", "校准 " MDOT " "));
   p = cat(p, m->cal_name ? m->cal_name : "");
   dt_text(14, y + 6, &dt_font_small, T->accent_text, DT_LEFT, dt_strdup(b));
   dt_text(DT_W - 14, y + 6, &dt_font_small, T->muted, DT_RIGHT, right);
@@ -643,15 +656,15 @@ static void cal_header(const dt_model_t *m, int y, const char *right) {
 static void build_cal_step(const dt_model_t *m) {
   char b[80], step[16];   // longest line: "Step 2 needs the SHORT. Check the part on PORT 1 and measure again." (68 with the NUL)
   port_arrow();
-  char *p = cat(step, "STEP "); p = dt_fmt_uint(p, m->cal_step + 1); cat(p, " OF 3");
+  char *p = cat(step, TR("STEP ", "步骤 ")); p = dt_fmt_uint(p, m->cal_step + 1); cat(p, TR(" OF 3", " / 3"));
   cal_header(m, 92, dt_strdup(step));
-  p = cat(b, "Attach the "); cat(p, cal_part[m->cal_step]);
+  p = cat(b, TR("Attach the ", "接上 ")); cat(p, cal_part[m->cal_step]);
   dt_text(18, 126, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b));
   if (m->cal_step == 0)
     wrap(18, 168, DT_W - 36, &dt_font_body, T->para,
          DT_PORT1_HINT, 18);
   else {
-    p = cat(b, "Swap in the "); p = cat(p, cal_part[m->cal_step]); cat(p, " on PORT 1, then press MEASURE.");
+    p = cat(b, TR("Swap in the ", "换接 ")); p = cat(p, cal_part[m->cal_step]); cat(p, TR(" on PORT 1, then press MEASURE.", " 到端口 1，然后按测量。"));
     wrap(18, 168, DT_W - 36, &dt_font_body, T->para, dt_strdup(b), 18);
   }
   int y = 224, rh = 38;
@@ -663,14 +676,14 @@ static void build_cal_step(const dt_model_t *m) {
     dt_text(18, y + (rh - dt_font_body.height) / 2, &dt_font_body, T->muted, DT_LEFT, dt_strdup(n));
     dt_text(40, y + (rh - dt_font_big.height) / 2, &dt_font_big, cur ? T->accent_text : done ? T->muted : T->text, DT_LEFT, cal_part[i]);
     if (cur && m->cal_busy)
-      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->accent_text, DT_RIGHT, "measuring...");
+      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->accent_text, DT_RIGHT, TR("measuring...", "测量中..."));
     else if (cur && m->cal_warn)
-      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->warn, DT_RIGHT, "check part");
+      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->warn, DT_RIGHT, TR("check part", "检查校准件"));
     else if (cur) {
-      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->accent_text, DT_RIGHT, "now");
+      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->accent_text, DT_RIGHT, TR("now", "当前"));
       tri_right(DT_W - 48, y + rh / 2, 5, T->accent_text);
     } else if (done) {
-      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->good, DT_RIGHT, "done");
+      dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->good, DT_RIGHT, TR("done", "完成"));
       check_mark(DT_W - 60, y + rh / 2 - 5, 10, 2, T->good);
     } else if (i == 2)
       dt_text(DT_W - 14, y + (rh - dt_font_small.height) / 2, &dt_font_small, T->muted, DT_RIGHT, "50 " OHM);
@@ -687,15 +700,15 @@ static void build_cal_step(const dt_model_t *m) {
     int warn = m->cal_warn;
     if (warn == 4) {
       bool alike = m->cal_step == 2;                 // found at the LOAD step: which of the two was wrong is not known
-      dt_text(60, y + 12, &dt_font_big, T->warn, DT_LEFT, alike ? "OPEN and LOAD match" : "OPEN read like a LOAD");
-      msg = alike ? "One of them was the wrong part. Put the OPEN on PORT 1 and press REDO OPEN."
-                  : "Put the OPEN back on PORT 1 and press REDO OPEN.";
+      dt_text(60, y + 12, &dt_font_big, T->warn, DT_LEFT, alike ? TR("OPEN and LOAD match", "开路和负载读数相同") : TR("OPEN read like a LOAD", "开路读起来像负载"));
+      msg = alike ? TR("One of them was the wrong part. Put the OPEN on PORT 1 and press REDO OPEN.", "其中一个校准件用错了。请把开路器接到端口 1，按 REDO OPEN 重做开路。")
+                  : TR("Put the OPEN back on PORT 1 and press REDO OPEN.", "请把开路器装回端口 1，按 REDO OPEN 重做开路。");
     } else {
-      p = cat(b, "That reads like ");
-      p = cat(p, warn == 1 ? "an OPEN" : warn == 2 ? "a SHORT" : "a LOAD");
+      p = cat(b, TR("That reads like ", "读起来像 "));
+      p = cat(p, warn == 1 ? TR("an OPEN", "开路") : warn == 2 ? TR("a SHORT", "短路") : TR("a LOAD", "负载"));
       dt_text(60, y + 12, &dt_font_big, T->warn, DT_LEFT, dt_strdup(b));
-      p = cat(b, "Step "); p = dt_fmt_uint(p, m->cal_step + 1); p = cat(p, " needs the ");
-      p = cat(p, cal_part[m->cal_step]); cat(p, ". Check the part on PORT 1 and measure again.");
+      p = cat(b, TR("Step ", "第 ")); p = dt_fmt_uint(p, m->cal_step + 1); p = cat(p, TR(" needs the ", " 步需要 "));
+      p = cat(p, cal_part[m->cal_step]); cat(p, TR(". Check the part on PORT 1 and measure again.", "。请检查端口 1 上的校准件后重新测量。"));
     }
     wrap(60, y + 40, DT_W - 88, &dt_font_body, T->para, msg ? msg : dt_strdup(b), 17);
   } else {
@@ -703,7 +716,7 @@ static void build_cal_step(const dt_model_t *m) {
     dt_rect(27, y + 6, 2, 2, T->muted);
     dt_rect(27, y + 10, 2, 8, T->muted);
     wrap(50, y, DT_W - 68, &dt_font_body, T->muted,
-         "The parts are usually stamped O, S and L. A wrong part is caught at the next step.", 18);
+         TR("The parts are usually stamped O, S and L. A wrong part is caught at the next step.", "校准件通常标有 O/S/L（开路/短路/负载）。用错件会在下一步被发现。"), 18);
   }
   soft_keys(m);
 }
@@ -715,29 +728,31 @@ static void build_cal_done(const dt_model_t *m) {
     dt_frame(18, 40, 48, 48, 3, T->warn);
     dt_rect(39, 50, 6, 18, T->warn);           // drawn "!" (the title font has no '!')
     dt_rect(39, 73, 6, 6, T->warn);
-    dt_text(80, 40, &dt_font_title, T->warn, DT_LEFT, "Not saved");
-    dt_text(80, 76, &dt_font_small, T->muted, DT_LEFT, "Measured, but flash didn't keep it");
+    dt_text(80, 40, &dt_font_title, T->warn, DT_LEFT, TR("Not saved", "未保存"));
+    dt_text(80, 76, &dt_font_small, T->muted, DT_LEFT, TR("Measured, but flash didn't keep it", "已测到，但未能写入闪存"));
     wrap(18, 112, DT_W - 36, &dt_font_body, T->para,
-         "The calibration works until you switch off, but it did not save. On H4s whose chip reports 128 KB of flash, "
-         "the upper flash is not guaranteed. Try once more; if it fails again, please open an issue on GitHub.", 18);
+         TR("The calibration works until you switch off, but it did not save. On H4s whose chip reports 128 KB of flash, "
+         "the upper flash is not guaranteed. Try once more; if it fails again, please open an issue on GitHub.",
+         "校准在关机前有效，但没有保存成功。部分 H4 机器芯片报告 128 KB 闪存，"
+         "其高地址并不保证可靠。请再试一次；若仍失败，请在 GitHub 上报告问题。"), 18);
     soft_keys(m);
     return;
   }
   dt_frame(18, 40, 48, 48, 3, T->good);
   check_mark(28, 52, 28, 5, T->good);
-  dt_text(80, 40, &dt_font_title, T->strong, DT_LEFT, "Calibrated");
-  dt_text(80, 76, &dt_font_small, T->muted, DT_LEFT, "PORT 1 " MDOT " open, short, load");
+  dt_text(80, 40, &dt_font_title, T->strong, DT_LEFT, TR("Calibrated", "校准完成"));
+  dt_text(80, 76, &dt_font_small, T->muted, DT_LEFT, TR("PORT 1 " MDOT " open, short, load", "端口 1 " MDOT " 开路、短路、负载"));
   int y = 112, rh = 32;
   dt_hline(0, y - 1, DT_W, 1, T->border);
   p = dt_fmt_freq(b, m->cal_lo); p = cat(p, " " NDASH " "); dt_fmt_freq(p, m->cal_hi);
-  row(y, rh, "RANGE", dt_strdup(b), T->text); y += rh;
+  row(y, rh, TR("RANGE", "频率范围"), dt_strdup(b), T->text); y += rh;
   dt_fmt_uint(b, m->cal_points);
-  row(y, rh, "POINTS", dt_strdup(b), T->text); y += rh;
+  row(y, rh, TR("POINTS", "点数"), dt_strdup(b), T->text); y += rh;
   highlight(y, rh, T->accent);
-  dt_text(18, y + (rh - dt_font_body.height) / 2, &dt_font_body, T->muted, DT_LEFT, "SAVED AS");
+  dt_text(18, y + (rh - dt_font_body.height) / 2, &dt_font_body, T->muted, DT_LEFT, TR("SAVED AS", "保存为"));
   dt_text(DT_W - 14, y + (rh - dt_font_body.height) / 2, &dt_font_body, T->accent_text, DT_RIGHT, m->cal_name);
   y += rh;
-  row(y, rh, "READY BANDS", m->cal_bands, T->text); y += rh;
+  row(y, rh, TR("READY BANDS", "可用波段"), m->cal_bands, T->text); y += rh;
   y += 14;
   // Five to a row; a long name ("GMRS/FRS") gets a wider box, and the row wraps when it is full
   int cw = 56, ch = 26, gap = 4, cx = 18, cy = y;
@@ -751,7 +766,7 @@ static void build_cal_done(const dt_model_t *m) {
   }
   y = cy + (m->cal_band_n ? ch + gap : 0) + 12;
   wrap(18, y, DT_W - 36, &dt_font_body, T->para,
-       "Every band preset in this range now uses this calibration. Redo it only if you change cables or adapters.", 18);
+       TR("Every band preset in this range now uses this calibration. Redo it only if you change cables or adapters.", "此范围内所有波段预设现已使用本校准。仅在更换线缆或转接头后需重做。"), 18);
   soft_keys(m);
 }
 
@@ -769,37 +784,42 @@ static void build_about(const dt_model_t *m) {
   dt_rect(18, 44, 60, 60, T->accent);
   dt_text(48, 60, &dt_font_big, T->on_accent, DT_CENTER, "DT");
   dt_text(92, 42, &dt_font_title, T->strong, DT_LEFT, "DipStick");
-  dt_text(92, 73, &dt_font_smallb, T->accent_text, DT_LEFT, "Community built");    // for everyone who tests, reports and sends code
-  dt_text(92, 87, &dt_font_body, T->text, DT_LEFT, "by Dude Tested and Friends");
+  dt_text(92, 73, &dt_font_smallb, T->accent_text, DT_LEFT, TR("Community built", "社区共建"));    // for everyone who tests, reports and sends code
+  dt_text(92, 87, &dt_font_body, T->text, DT_LEFT, TR("by Dude Tested and Friends", "Dude Tested 与朋友们出品"));
   dt_text(92, 104, &dt_font_small, T->muted, DT_LEFT, m->version ? m->version : "");
   int y = 120;
   dt_hline(0, y, DT_W, 1, T->border);
   y += 10;
   y += wrap(18, y, DT_W - 36, &dt_font_body, T->para,
 #if defined(DT_F1)
-            "Free and open source (GPL). Experimental build for the original NanoVNA-F, using its maker's published drivers (BH5HNU); DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            TR("Free and open source (GPL). Experimental build for the original NanoVNA-F, using its maker's published drivers (BH5HNU); DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.",
+               "自由开源软件 (GPL)。NanoVNA-F 原版实验固件，使用厂商公开的驱动 (BH5HNU)；DipStick 基于 DiSlord 的 NanoVNA-D，源自 edy555 的 NanoVNA。"), 18) + 8;
 #elif defined(DT_FV3)
-            "Free and open source (GPL). Experimental build of the NanoVNA-F V2 port for the NanoVNA-F V3; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            TR("Free and open source (GPL). Experimental build of the NanoVNA-F V2 port for the NanoVNA-F V3; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.",
+               "自由开源软件 (GPL)。为 NanoVNA-F V3 构建的实验版；DipStick 基于 DiSlord 的 NanoVNA-D，源自 edy555 的 NanoVNA。"), 18) + 8;
 #elif defined(DT_FV2)
-            "Free and open source (GPL). This port is its own firmware for the NanoVNA-F V2; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            TR("Free and open source (GPL). This port is its own firmware for the NanoVNA-F V2; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.",
+               "自由开源软件 (GPL)。本固件为 NanoVNA-F V2 专用移植；DipStick 基于 DiSlord 的 NanoVNA-D，源自 edy555 的 NanoVNA。"), 18) + 8;
 #elif defined(DT_V2)
-            "Free and open source (GPL). This port runs on the NanoVNA V2 firmware (nanovna-v2); DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            TR("Free and open source (GPL). This port runs on the NanoVNA V2 firmware (nanovna-v2); DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.",
+               "自由开源软件 (GPL)。本移植运行于 NanoVNA V2 固件 (nanovna-v2)；DipStick 基于 DiSlord 的 NanoVNA-D，源自 edy555 的 NanoVNA。"), 18) + 8;
 #else
-            "Free and open source (GPL). Built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            TR("Free and open source (GPL). Built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.",
+               "自由开源软件 (GPL)。基于 DiSlord 的 NanoVNA-D，源自 edy555 的 NanoVNA。"), 18) + 8;
 #endif
   y += wrap(18, y, DT_W - 36, &dt_font_small, T->muted,
-            "Text: Atkinson Hyperlegible, Braille Institute (SIL OFL). Presets: ideas from NanoAnalyzer by pcpackrat.", 15) + 10;
-  dt_text(DT_W / 2, y, &dt_font_body, T->strong, DT_CENTER, "Enjoying DipStick? Scan to say thanks:");
+            TR("Text: Atkinson Hyperlegible, Braille Institute (SIL OFL). Presets: ideas from NanoAnalyzer by pcpackrat.", "字体：Atkinson Hyperlegible (Braille Institute, SIL OFL)，中文：Noto Sans SC (SIL OFL)。预设：参考 pcpackrat 的 NanoAnalyzer。"), 15) + 10;
+  dt_text(DT_W / 2, y, &dt_font_body, T->strong, DT_CENTER, TR("Enjoying DipStick? Scan to say thanks:", "喜欢 DipStick？扫码感谢作者："));
   y += 22;
   const int scale = 4, side = (dt_qr_coffee.n + 4) * scale, gap = (DT_W - 2 * side) / 3;
-  qr_block(gap, y, &dt_qr_coffee, scale, "Buy me a coffee");
+  qr_block(gap, y, &dt_qr_coffee, scale, TR("Buy me a coffee", "请我喝咖啡"));
   qr_block(DT_W - gap - side, y, &dt_qr_youtube, scale, "YouTube: Dude Tested");
   if (m->stamp) {                              // easter egg: 5 taps on this screen
     int sw = DT_W - 16, sh = 64, sx = 8, sy = 124;   // over the credits text
     dt_rect(sx, sy, sw, sh, T->bg);
     dt_frame(sx, sy, sw, sh, 3, T->accent);
     dt_frame(sx + 6, sy + 6, sw - 12, sh - 12, 1, T->accent);
-    dt_text(DT_W / 2, sy + (sh - dt_font_big.height) / 2, &dt_font_big, T->accent_text, DT_CENTER, "DUDE APPROVED");
+    dt_text(DT_W / 2, sy + (sh - dt_font_big.height) / 2, &dt_font_big, T->accent_text, DT_CENTER, TR("DUDE APPROVED", "大佬认证"));
   }
   soft_keys(m);
 }
@@ -852,8 +872,8 @@ static void build_smith(const dt_model_t *m) {
   // 2:1 SWR circle
   smith_circle(0, 0, 1.0f / 3, 48, T->two_line);
   dt_text(smith_px(0.33f) + 3, SM_CY - 15, &dt_font_small, T->two_line, DT_LEFT, "2:1");
-  dt_text(SM_CX - SM_R + 2, SM_CY + 3, &dt_font_small, T->muted, DT_LEFT, "short");
-  dt_text(SM_CX + SM_R - 2, SM_CY + 3, &dt_font_small, T->muted, DT_RIGHT, "open");
+  dt_text(SM_CX - SM_R + 2, SM_CY + 3, &dt_font_small, T->muted, DT_LEFT, TR("short", "短路"));
+  dt_text(SM_CX + SM_R - 2, SM_CY + 3, &dt_font_small, T->muted, DT_RIGHT, TR("open", "开路"));
   // Trace and marker
   if (m->chart_n >= 2) {
     for (int i = 0; i < m->chart_n; i++) { dt_pts[2 * i] = smith_px(m->ca[i]); dt_pts[2 * i + 1] = smith_py(m->cb[i]); }
@@ -983,14 +1003,14 @@ static void build_chart(const dt_model_t *m) {
   int y = DT_STATUS_H, h = 90;
   highlight(y, h, T->accent);
   bool ok = m->chart_n >= 2;
-  dt_text(18, y + 6, &dt_font_small, T->muted, DT_LEFT, "MARKER");
+  dt_text(18, y + 6, &dt_font_small, T->muted, DT_LEFT, TR("MARKER", "标记"));
   if (ok) {
     char *p = dt_fmt_fixed(b1, m->mk_f / 1e6f, m->mk_f < 100000000U ? 4 : 3);
     cat(p, " MHz");
     dt_text(18, y + 22, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b1));
     if (m->swr < 9.995f) dt_fmt_fixed(b2, m->swr, 2); else strcpy(b2, "HI");
     dt_text(DT_W - 14, y + 22, &dt_font_title, m->swr <= 1.5f ? T->good : m->swr <= 2 ? T->text : T->warn, DT_RIGHT, dt_strdup(b2));
-    dt_text(DT_W - 14, y + 6, &dt_font_small, T->muted, DT_RIGHT, "SWR");
+    dt_text(DT_W - 14, y + 6, &dt_font_small, T->muted, DT_RIGHT, TR("SWR", "驻波"));
     p = cat(b1, "Z ");
     p = dt_fmt_fixed(p, m->r, 1);
     p = cat(p, m->x < 0 ? " " MINUS " j" : " + j");
@@ -1003,7 +1023,7 @@ static void build_chart(const dt_model_t *m) {
       dt_text(DT_W - 14, y + 62, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
     }
   } else
-    dt_text(18, y + 30, &dt_font_body, T->para, DT_LEFT, "Sweeping...");
+    dt_text(18, y + 30, &dt_font_body, T->para, DT_LEFT, TR("Sweeping...", "扫描中..."));
   switch (m->chart) {
     case DT_CHART_SMITH: build_smith(m); break;
     case DT_CHART_RX:    build_rx_chart(m); break;
@@ -1047,7 +1067,7 @@ static void build_coax_sheet(const dt_model_t *m) {
   dt_rect(x, top, w, box_h, T->panel);
   dt_rect(x, top, w, 3, T->accent);              // lip: the box is pushed up off the keys
   dt_frame(x, top, w, box_h, 1, T->border);
-  dt_text(x + 14, top + (head - dt_font_bodyb.height) / 2, &dt_font_bodyb, T->accent_text, DT_LEFT, "COAX TYPE");
+  dt_text(x + 14, top + (head - dt_font_bodyb.height) / 2, &dt_font_bodyb, T->accent_text, DT_LEFT, TR("COAX TYPE", "同轴类型"));
   dt_text(x + w - 14, top + (head - dt_font_small.height) / 2, &dt_font_small, T->muted, DT_RIGHT, "VF");
   dt_hline(x + 1, top + head - 1, w - 2, 1, T->rule);
   const dt_font_t *nf = rh >= dt_font_big.height + 2 ? &dt_font_big : &dt_font_bodyb;
@@ -1104,8 +1124,8 @@ static void build_vf(const dt_model_t *m) {
     x += dw;
   }
   dt_text(18, y + h - 22, &dt_font_small, m->vf_err ? T->warn : T->muted, DT_LEFT,
-          m->vf_err == 2 ? "0.30 or more: check the coax's spec" : m->vf_err ? "Enter both digits" : "The 0. stays. Type two digits, then OK.");
-  static const char *lbl[12] = {"1","2","3","4","5","6","7","8","9","<","0","OK"};
+          m->vf_err == 2 ? TR("0.30 or more: check the coax's spec", "0.30 或以上：请核对同轴参数") : m->vf_err ? TR("Enter both digits", "请输入两位数字") : TR("The 0. stays. Type two digits, then OK.", "保留 0.，输入两位数字后按确定。"));
+  static const char *lbl[12] = {"1","2","3","4","5","6","7","8","9","<","0",TR(TR("OK", "确定"), "尚可")};
   for (int i = 0; i < 12; i++) {
     int c = i % 3, r = i / 3;
     int kx = c * DT_W / 3, kw = (c + 1) * DT_W / 3 - kx, ky = DT_KP_Y + r * DT_KP_ROW_H;
@@ -1132,8 +1152,8 @@ static void build_cable(const dt_model_t *m) {
   bool ok = (m->cab_flags & 0x01) && !(m->cab_flags & 0x04) && !m->cab_busy;   // valid, not loaded
   bool alias = m->cab_flags & 0x08, shorted = m->cab_flags & 0x02;
   highlight(y, h, T->accent);
-  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, shorted ? "DISTANCE TO SHORT" : "LENGTH");
-  if (m->cab_busy) dt_text(18, y + 34, &dt_font_big, T->accent_text, DT_LEFT, "Measuring...");
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, shorted ? TR("DISTANCE TO SHORT", "到短路点距离") : "LENGTH");
+  if (m->cab_busy) dt_text(18, y + 34, &dt_font_big, T->accent_text, DT_LEFT, TR("Measuring...", "测量中..."));
   else if (ok && !alias) {
     float v = m->cab_feet ? m->cab_len * 3.28084f : m->cab_len;
     dt_fmt_fixed(b1, v, v < 10 ? 2 : 1);
@@ -1142,41 +1162,41 @@ static void build_cable(const dt_model_t *m) {
     dt_text(14 + w + 6, y + 62, &dt_font_big, T->text, DT_LEFT, m->cab_feet ? "ft" : "m");
     fmt_len(b2, m->cab_len, !m->cab_feet);
     dt_text(DT_W - 14, y + 66, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
-    dt_text(DT_W - 14, y + 26, &dt_font_big, shorted ? T->warn : T->good, DT_RIGHT, shorted ? "SHORT" : "OPEN END");
+    dt_text(DT_W - 14, y + 26, &dt_font_big, shorted ? T->warn : T->good, DT_RIGHT, shorted ? TR("SHORT", "短路") : TR("OPEN END", "末端开路"));
   } else
-    dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, m->cab_flags ? (alias ? "Too long" : "Far end loaded") : "-");
+    dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, m->cab_flags ? (alias ? TR("Too long", "过长") : TR("Far end loaded", "末端有负载")) : "-");
   y += h;
   if (m->coax_open) { build_coax_sheet(m); soft_keys(m); return; }
   int rh = DT_CHECK_ROW_H;
   char *p = cat(b1, m->cab_coax); p = cat(p, "  VF "); dt_fmt_fixed(p, m->cab_vf, 2);
-  row(y, rh, "COAX", dt_strdup(b1), T->accent_text); y += rh;
-  row(y, rh, "FAR END", !ok ? "-" : shorted ? "short: a fault?" : "open", shorted ? T->warn : T->text); y += rh;
+  row(y, rh, TR("COAX", "同轴"), dt_strdup(b1), T->accent_text); y += rh;
+  row(y, rh, TR("FAR END", "末端"), !ok ? "-" : shorted ? TR("short: a fault?", "短路：有故障？") : TR("open", "开路"), shorted ? T->warn : T->text); y += rh;
   // Loss on the band in use, then the other side (146 MHz for an HF band, 28 MHz
   // for a VHF/UHF one); TABLE lists every band
   bool loss_ok = m->cab_flags && !(m->cab_flags & 0x04);
   bool want_hf = true, want_vhf = true;
   if (m->cab_band) {
-    p = cat(b2, "LOSS ON "); cat(p, m->cab_band);
+    p = cat(b2, TR("LOSS ON ", "损耗 @")); cat(p, m->cab_band);
     p = dt_fmt_fixed(b1, m->cab_loss_band, 2); cat(p, " dB");
     row(y, rh, dt_strdup(b2), loss_ok ? dt_strdup(b1) : "-", T->accent_text); y += rh;
     if (m->cab_band_hf) want_hf = false; else want_vhf = false;
   }
   if (want_hf) {
     if (m->cab_loss_hf >= 0) { p = dt_fmt_fixed(b1, m->cab_loss_hf, 2); cat(p, " dB"); }
-    row(y, rh, "LOSS AT 28 MHz", m->cab_loss_hf >= 0 && loss_ok ? dt_strdup(b1) : "-", T->text); y += rh;
+    row(y, rh, TR("LOSS AT 28 MHz", "28 MHz 损耗"), m->cab_loss_hf >= 0 && loss_ok ? dt_strdup(b1) : "-", T->text); y += rh;
   }
   if (want_vhf) {
     if (m->cab_loss_vhf >= 0) { p = dt_fmt_fixed(b1, m->cab_loss_vhf, 2); cat(p, " dB"); }
-    row(y, rh, "LOSS AT 146 MHz", m->cab_loss_vhf >= 0 && loss_ok ? dt_strdup(b1) : "-", T->text); y += rh;
+    row(y, rh, TR("LOSS AT 146 MHz", "146 MHz 损耗"), m->cab_loss_vhf >= 0 && loss_ok ? dt_strdup(b1) : "-", T->text); y += rh;
   }
   y += 12;
   const char *msg =
-      m->cab_nocal ? "Needs a calibration first: Calibrate > HF all bands (and VHF/UHF for short cables and 146 MHz loss)." :
-      (m->cab_flags & 0x04) ? "Most of the signal is soaked up at the far end: an antenna or load is still connected. Disconnect it and measure again." :
-      alias ? "Longer than this sweep can follow. Try again: very long runs may need to be checked in sections." :
-      !m->cab_flags ? "Connect the cable to PORT 1 and leave the far end open (nothing on it). Press COAX, tap a cable or press CUSTOM, then press MEASURE." :
-      shorted ? "The far end reads as a short. If it should be open, there is a short (or crushed spot) at this distance." :
-      "Length uses the coax type's velocity factor. Loss is one way, through the whole cable. TABLE: loss on every band.";
+      m->cab_nocal ? TR("Needs a calibration first: Calibrate > HF all bands (and VHF/UHF for short cables and 146 MHz loss).", "需要先校准：校准 > HF 全部波段（短线和 146 MHz 损耗还需 VHF/UHF）。") :
+      (m->cab_flags & 0x04) ? TR("Most of the signal is soaked up at the far end: an antenna or load is still connected. Disconnect it and measure again.", "大部分信号在末端被吸收：天线或负载还接着。请断开后重新测量。") :
+      alias ? TR("Longer than this sweep can follow. Try again: very long runs may need to be checked in sections.", "超出本次扫描可跟踪的长度。请重试：很长的线缆可能需要分段检查。") :
+      !m->cab_flags ? TR("Connect the cable to PORT 1 and leave the far end open (nothing on it). Press COAX, tap a cable or press CUSTOM, then press MEASURE.", "把线缆接到端口 1，末端保持开路（不接任何东西）。按 COAX，选择线缆或按 CUSTOM，然后按测量。") :
+      shorted ? TR("The far end reads as a short. If it should be open, there is a short (or crushed spot) at this distance.", "末端读数为短路。若本应开路，则此距离处存在短路（或压伤点）。") :
+      TR("Length uses the coax type's velocity factor. Loss is one way, through the whole cable. TABLE: loss on every band.", "长度按所选同轴的传播速度计算。损耗为整根线缆单向损耗。TABLE：显示各波段损耗。");
   wrap(18, y, DT_W - 36, &dt_font_body, T->para, msg, 18);
   soft_keys(m);
 }
@@ -1230,7 +1250,7 @@ static void build_keypad(const dt_model_t *m) {
   const char *t = m->kp_text && *m->kp_text ? m->kp_text : NULL;
   dt_text(DT_W - 18, y + 10, &dt_font_title, t ? T->strong : T->muted, DT_RIGHT, t ? t : "0");
   if (m->kp_err) dt_text(18, y + h - 24, &dt_font_body, T->warn, DT_LEFT, m->kp_err);
-  else dt_text(18, y + h - 24, &dt_font_small, T->muted, DT_LEFT, "Type it, then press kHz or MHz");
+  else dt_text(18, y + h - 24, &dt_font_small, T->muted, DT_LEFT, TR("Type it, then press kHz or MHz", "输入后按 kHz 或 MHz"));
   // Keys
   for (int i = 0; i < 12; i++) {
     int c = i % 3, r = i / 3;
@@ -1254,63 +1274,63 @@ static void build_coaxt(const dt_model_t *m) {
   int y = DT_STATUS_H, h = 100;
   if (m->cx_step == 0) {
     highlight(y, h, T->accent);
-    dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, "REAL LENGTH (OPTIONAL)");
+    dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, TR("REAL LENGTH (OPTIONAL)", "实际长度（可选）"));
     if (m->cx_len) {
       int w = dt_text_width(&dt_font_huge, m->cx_len);
       dt_text(14, y + 4, &dt_font_huge, T->strong, DT_LEFT, m->cx_len);
       dt_text(14 + w + 6, y + 62, &dt_font_big, T->text, DT_LEFT, m->cx_unit);
-    } else dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, "Not given");
+    } else dt_text(18, y + 40, &dt_font_big, T->muted, DT_LEFT, TR("Not given", "未填写"));
     y += h;
-    row(y, DT_CHECK_ROW_H, "STEP", m->cx_stepv, T->accent_text); y += DT_CHECK_ROW_H + 14;
+    row(y, DT_CHECK_ROW_H, TR("STEP", "步进"), m->cx_stepv, T->accent_text); y += DT_CHECK_ROW_H + 14;
     wrap(18, y, DT_W - 36, &dt_font_body, T->para,
-         "Coax Test measures a cable with its far end open, then shorted, and works out its impedance (Z0): no length or velocity factor needed.", 18);
+         TR("Coax Test measures a cable with its far end open, then shorted, and works out its impedance (Z0): no length or velocity factor needed.", "同轴检测通过末端开路再短路测量线缆特性阻抗 (Z0)：无需长度或传播速度。"), 18);
     y += 4 * 18 + 8;
     wrap(18, y, DT_W - 36, &dt_font_body, T->para,
-         "Know the cable's real length? Enter it with the jog or - and +, and it works out the velocity factor (VF) too. Leave it at 0 to skip. Then press NEXT.", 18);
+         TR("Know the cable's real length? Enter it with the jog or - and +, and it works out the velocity factor (VF) too. Leave it at 0 to skip. Then press NEXT.", "知道线缆实际长度？用点动或 - / + 输入，还会算出传播速度 (VF)。保持 0 可跳过。然后按下一步。"), 18);
     soft_keys(m);
     return;
   }
   if (m->cx_step == 1 || m->cx_step == 2) {
     highlight(y, h, T->accent);
-    dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, m->cx_step == 1 ? "STEP 1 OF 2" : "STEP 2 OF 2");
-    if (m->cx_busy) dt_text(18, y + 40, &dt_font_big, T->accent_text, DT_LEFT, "Measuring...");
+    dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, m->cx_step == 1 ? TR("STEP 1 OF 2", "步骤 1 / 2") : TR("STEP 2 OF 2", "步骤 2 / 2"));
+    if (m->cx_busy) dt_text(18, y + 40, &dt_font_big, T->accent_text, DT_LEFT, TR("Measuring...", "测量中..."));
     else {
-      dt_text(18, y + 30, &dt_font_body, T->text, DT_LEFT, m->cx_step == 1 ? "Far end of the cable:" : "Now put on the far end:");
-      dt_text(18, y + 52, &dt_font_title, T->accent_text, DT_LEFT, m->cx_step == 1 ? "OPEN" : "A SHORT");
+      dt_text(18, y + 30, &dt_font_body, T->text, DT_LEFT, m->cx_step == 1 ? TR("Far end of the cable:", "线缆末端状态：") : TR("Now put on the far end:", "现在请在末端接上："));
+      dt_text(18, y + 52, &dt_font_title, T->accent_text, DT_LEFT, m->cx_step == 1 ? TR("OPEN", "开路") : TR("A SHORT", "短路"));
     }
     y += h + 14;
     wrap(18, y, DT_W - 36, &dt_font_body, T->para, m->cx_step == 1
-         ? "Connect the cable to PORT 1 (CH0) and leave the far end open, with nothing on it. Then press MEASURE."
-         : "Put a short on the far end: a shorting plug, or the centre pin tied to the shield. Then press MEASURE.", 18);
+         ? TR("Connect the cable to PORT 1 (CH0) and leave the far end open, with nothing on it. Then press MEASURE.", "把线缆接到端口 1 (CH0)，末端保持开路，不接任何东西，然后按测量。")
+         : TR("Put a short on the far end: a shorting plug, or the centre pin tied to the shield. Then press MEASURE.", "在末端接短路：短路帽，或把芯线接到屏蔽层，然后按测量。"), 18);
     if (m->cx_msg && !m->cx_busy) wrap(18, y + 4 * 18 + 12, DT_W - 36, &dt_font_body, T->warn, m->cx_msg, 18);
     soft_keys(m);
     return;
   }
   // Results
   highlight(y, h, T->accent);
-  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, "IMPEDANCE (Z0)");
+  dt_text(18, y + 8, &dt_font_small, T->muted, DT_LEFT, TR("IMPEDANCE (Z0)", "特性阻抗 (Z0)"));
   if (m->cx_z0 > 0) {
     dt_fmt_fixed(b1, m->cx_z0, m->cx_z0 < 100 ? 1 : 0);
     int w = dt_text_width(&dt_font_huge, b1);
     dt_text(14, y + 4, &dt_font_huge, T->strong, DT_LEFT, dt_strdup(b1));
     dt_text(14 + w + 6, y + 62, &dt_font_big, T->text, DT_LEFT, OHM);
   } else {
-    dt_text(18, y + 34, &dt_font_big, T->warn, DT_LEFT, "Couldn't tell");
-    dt_text(18, y + 66, &dt_font_body, T->para, DT_LEFT, "Try a longer cable, or check both ends.");
+    dt_text(18, y + 34, &dt_font_big, T->warn, DT_LEFT, TR("Couldn't tell", "无法判断"));
+    dt_text(18, y + 66, &dt_font_body, T->para, DT_LEFT, TR("Try a longer cable, or check both ends.", "请换更长的线缆，或检查两端。"));
   }
   y += h;
   int rh = DT_CHECK_ROW_H;
   bool vf_odd = m->cx_vf > 0 && (m->cx_vf < 0.3f || m->cx_vf > 1.0f);
   if (m->cx_vf > 0) dt_fmt_fixed(b1, m->cx_vf, 2);
-  row(y, rh, "VELOCITY FACTOR", m->cx_vf > 0 ? dt_strdup(b1) : "enter a length", m->cx_vf > 0 ? (vf_odd ? T->warn : T->accent_text) : T->muted); y += rh;
+  row(y, rh, TR("VELOCITY FACTOR", "传播速度 (VF)"), m->cx_vf > 0 ? dt_strdup(b1) : TR("enter a length", "请输入长度"), m->cx_vf > 0 ? (vf_odd ? T->warn : T->accent_text) : T->muted); y += rh;
   if (m->cx_len) { char *p = cat(b1, m->cx_len); p = cat(p, " "); cat(p, m->cx_unit); }
-  row(y, rh, "LENGTH (YOURS)", m->cx_len ? dt_strdup(b1) : "-", T->text); y += rh;
+  row(y, rh, TR("LENGTH (YOURS)", "长度（你填的）"), m->cx_len ? dt_strdup(b1) : "-", T->text); y += rh;
   { char *p = dt_fmt_fixed(b1, m->cx_delay * 1e9f, 1); cat(p, " ns"); }
-  row(y, rh, "DELAY (ONE WAY)", dt_strdup(b1), T->text); y += rh + 12;
+  row(y, rh, TR("DELAY (ONE WAY)", "延时（单向）"), dt_strdup(b1), T->text); y += rh + 12;
   wrap(18, y, DT_W - 36, &dt_font_body, vf_odd ? T->warn : T->para,
-       vf_odd ? "That velocity factor is unlikely (real coax is about 0.60 to 0.95): check the length you entered."
-              : m->cx_vf > 0 ? "Z0 comes from the open and short readings, so it needs no VF. USE VF saves this velocity factor for Cable Check."
-                             : "Z0 comes from the open and short readings, so it needs no VF. Most coax is 50 or 75 " OHM "; twin-lead and ladder line are higher.", 18);
+       vf_odd ? TR("That velocity factor is unlikely (real coax is about 0.60 to 0.95): check the length you entered.", "这个传播速度不太可能（实际同轴约 0.60 到 0.95）：请检查所填长度。")
+              : m->cx_vf > 0 ? TR("Z0 comes from the open and short readings, so it needs no VF. USE VF saves this velocity factor for Cable Check.", "Z0 由开路和短路读数算出，无需 VF。USE VF 会把此传播速度保存给线缆检测。")
+                             : TR("Z0 comes from the open and short readings, so it needs no VF. Most coax is 50 or 75 " OHM "; twin-lead and ladder line are higher.", "Z0 由开路和短路读数算出，无需 VF。多数同轴为 50 或 75 " OHM "；平行线和梯形线更高。"), 18);
   soft_keys(m);
 }
 

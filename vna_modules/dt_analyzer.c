@@ -14,6 +14,13 @@
  * any later version.
  */
 #ifdef __DT_ANALYZER__
+#ifndef TR      // UI text: English, or Chinese in the DT_LANG_ZH build (same as dt_gfx.h)
+#ifdef DT_LANG_ZH
+#define TR(en, zh) zh
+#else
+#define TR(en, zh) en
+#endif
+#endif
 
 //------------------------------------------------------------------------------
 // Band presets (ITU Region 2 / US base edges). Menu groups: see DT_BAND_* in
@@ -41,9 +48,9 @@ const dt_band_t dt_bands[DT_BAND_COUNT] = {
   {863000000, 870000000, "LoRa 868"},
   {902000000, 928000000, "LoRa 915"},
   // Other services (antenna checks)
-  {118000000, 137000000, "Airband"},
-  {151820000, 154600000, "MURS"},
-  {156000000, 162025000, "Marine"},
+  {118000000, 137000000, TR("Airband", "航空")},
+  {151820000, 154600000, TR("MURS", "MURS")},
+  {156000000, 162025000, TR("Marine", "海事")},
   {462550000, 467725000, "GMRS/FRS"},
   { 26965000,  27405000, "CB"},
 #if DT_BAND_COUNT > 24
@@ -176,9 +183,9 @@ static const freq_t dt_mode_hz[3][DT_BAND_COUNT][DT_MODE_COUNT - 1] = {
 };
 
 static const char *const dt_mode_names[DT_MODE_COUNT] = {
-  "BAND", "CW", "DIGITAL", "SSB", "AM", "FM"
+  TR("BAND", "波段"), "CW", "DIGITAL", "SSB", "AM", "FM"
 };
-static const char *const dt_itu_names[4] = { "Region 2", "Region 1", "Region 2", "Region 3" };
+static const char *const dt_itu_names[4] = { TR("Region 2", "区域 2"), TR("Region 1", "区域 1"), TR("Region 2", "区域 2"), TR("Region 3", "区域 3") };
 
 const char *dt_mode_name(int mode) {
   if (mode < 0 || mode >= DT_MODE_COUNT) return dt_mode_names[DT_MODE_BAND];

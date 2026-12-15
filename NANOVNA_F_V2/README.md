@@ -140,6 +140,15 @@ the stock firmware overwrites them. So after going from stock to DipStick, redo
 the touch calibration and the calibrations. On the unit tested, updating DipStick
 keeps both.
 
+**Chinese UI** (FV2 and Rev.C): add `ZH=1`, e.g.
+`make -C NANOVNA_F_V2 REVC=1 ZH=1`, giving `NanoVNA-FV2-RevC_DipStick-<version>-zh.bin`.
+The text comes from `TR("English", "中文")` in `vna_modules/dt_ui.c`,
+`dt_screens.c` and `dipstick.c`. The glyph table `dt_cjk.c` is generated
+from those sources with Noto Sans SC (`fontwork/NotoSansSC.ttf`, SIL OFL;
+see `tools/dtfont_zh.py`), so rerun the generator after changing any text:
+`python3 ../tools/dtfont_zh.py ../vna_modules/dt_ui.c ../vna_modules/dt_screens.c dipstick.c ../vna_modules/dt_analyzer.c`
+from this directory.
+
 | File | What it is |
 |---|---|
 | `dipstick.c` | The firmware under the screens: sweeps, one-port calibration, storage, keys, touch. It supplies the NanoVNA-D names that `dt_ui.c` and `dt_analyzer.c` are written against |

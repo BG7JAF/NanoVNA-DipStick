@@ -4,6 +4,10 @@
  */
 #include <string.h>
 #include "dt_gfx.h"
+#ifdef DT_LANG_ZH
+#include "dt_cjk.h"      // FV2 build: -I. finds NANOVNA_F_V2/dt_cjk.h
+#define next_cp dt_utf8_cp
+#endif
 
 #define DT_MAX_PRIMS   150
 #define DT_MAX_POINTS  1200                     // Smith chart: grid circles plus a 101-point trace
@@ -158,8 +162,14 @@ static const dt_glyph_t *glyph(const dt_font_t *f, uint8_t ch) {
 
 static int text_width_px(const dt_font_t *f, const char *s) {
   int w = 0;
-  for (; *s; s++) {
-    const dt_glyph_t *g = glyph(f, (uint8_t)*s);
+  for (; *s;) {
+#ifdef DT_LANG_ZH
+    if ((uint8_t)*s >= 0xC0) {                     // multi-byte: CJK table
+      if (dt_cjk_find(next_cp(&s))) w += DT_CJK_W;
+      continue;
+    }
+#endif
+    const dt_glyph_t *g = glyph(f, (uint8_t)*s++);
     if (g) w += g->adv;
   }
   return w;
@@ -260,10 +270,36 @@ static void draw_glyph(int gx, int gy, const dt_font_t *f, const dt_glyph_t *g, 
   }
 }
 
+#ifdef DT_LANG_ZH
+static void draw_glyph_cjk(int gx, int gy, const dt_cjk_glyph_t *g, dt_color_t c) {
+  int w = DT_CJK_W, h = g->h;
+  if (h == 0) return;
+  int r0 = band_y - gy, r1 = band_y + band_h - gy;    // rows inside this band
+  if (r0 < 0) r0 = 0;
+  if (r1 > h) r1 = h;
+  if (r0 >= r1) return;
+  const uint8_t *d = dt_cjk13.bits + g->off;
+  for (int r = r0; r < r1; r++)
+    for (int col = 0; col < w; col++) {
+      int i = r * w + col;
+      if (d[i >> 3] & (0x80 >> (i & 7))) blend(gx + col, gy + r, c, 15);
+    }
+}
+#endif
+
 static void draw_text(const dt_prim_t *p) {
   int x = p->x;
-  for (const char *s = p->u.t.s; *s; s++) {
-    const dt_glyph_t *g = glyph(p->u.t.f, (uint8_t)*s);
+  for (const char *s = p->u.t.s; *s;) {
+#ifdef DT_LANG_ZH
+    if ((uint8_t)*s >= 0xC0) {
+      const dt_cjk_glyph_t *g = dt_cjk_find(next_cp(&s));
+      if (!g) continue;
+      draw_glyph_cjk(x, p->y + g->yo, g, p->c);
+      x += DT_CJK_W;
+      continue;
+    }
+#endif
+    const dt_glyph_t *g = glyph(p->u.t.f, (uint8_t)*s++);
     if (!g) continue;
     draw_glyph(x + g->xo, p->y + g->yo, p->u.t.f, g, p->c);
     x += g->adv;
