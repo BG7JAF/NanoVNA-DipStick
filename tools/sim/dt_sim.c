@@ -372,7 +372,7 @@ static void tap(int x, int y) {   // portrait coordinates -> landscape touch (de
 // The Chinese build sends Chinese labels: map the test's English key names
 static const char *zh_key(const char *l) {
   static const struct { const char *en, *zh; } m[] = {
-    {"BACK","返回"},{"MENU","菜单"},{"UP","上"},{"DOWN","下"},{"OPEN","打开"},{"SELECT","选择"},
+    {"BACK","返回"},{"MENU","菜单"},{"UP",DT_KEY_UP},{"DOWN",DT_KEY_DOWN},{"OPEN","打开"},{"SELECT","选择"},
     {"START","开始"},{"SAVE","保存"},{"CAL","校准"},{"CLEAR","清除"},{"BAND","波段"},
     {"GROUP","分组"},{"SCAN","扫描"},{"STEP","步进"},{"CHART","图表"},{"COAX","同轴"},
     {"MEASURE","测量"},{"TABLE","表格"},{"CUSTOM","自定义"},{"CANCEL","取消"},{"OK","确定"},

@@ -294,7 +294,7 @@ static void draw_text(const dt_prim_t *p) {
     if ((uint8_t)*s >= 0xC0) {
       const dt_cjk_glyph_t *g = dt_cjk_find(next_cp(&s));
       if (!g) continue;
-      draw_glyph_cjk(x, p->y + g->yo, g, p->c);
+      draw_glyph_cjk(x, p->y + dt_cjk_yo(p->u.t.f, g), g, p->c);
       x += DT_CJK_W;
       continue;
     }

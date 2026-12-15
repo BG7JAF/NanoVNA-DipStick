@@ -4,6 +4,7 @@
 // UTF-8 sequence decodes to is looked up here by code point.
 #pragma once
 #include <stdint.h>
+#include "dt_fonts.h"
 
 // Every glyph is 20 px wide with advance 20 and xo 0 (full-width), so only
 // the code, bitmap offset, height and baseline offset are stored.
@@ -12,6 +13,22 @@ typedef struct { uint16_t code, off; uint8_t h, yo; } dt_cjk_glyph_t;
 typedef struct { const dt_cjk_glyph_t *g; const uint8_t *bits; uint16_t count; } dt_cjk_font_t;
 
 extern const dt_cjk_font_t dt_cjk13;   // 13px layout (drawn 1.5x), baseline of dt_font_body
+extern const uint8_t dt_cjk_body_base; // dt_font_body's baseline, in glyph pixels (19)
+
+// Baseline of a Latin font, in glyph pixels: its 'H' sits on the baseline.
+static inline int dt_font_baseline(const dt_font_t *f) {
+  if (f && 0x48 >= f->first && 0x48 <= f->last) {
+    const dt_glyph_t *h = &f->g[0x48 - f->first];
+    if (h->h) return h->yo + h->h;
+  }
+  return dt_cjk_body_base;
+}
+// Ink top of a CJK glyph when drawn with font f. The table stores yo against
+// the body baseline; shift it onto the baseline of the font in use so CJK and
+// Latin text on the same line share the baseline.
+static inline int dt_cjk_yo(const dt_font_t *f, const dt_cjk_glyph_t *g) {
+  return dt_font_baseline(f) + (int)g->yo - dt_cjk_body_base;
+}
 
 // Decode the UTF-8 sequence starting at a lead byte (>= 0xC0); advances *pp
 // past it. Invalid continuations end the sequence early.

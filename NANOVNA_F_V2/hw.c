@@ -312,7 +312,7 @@ static int next_glyph(const dt_font_t *f, const char **sp, tg_t *t) {
     const dt_cjk_glyph_t *g = dt_cjk_find(dt_utf8_cp(&s));
     *sp = s;
     if (!g) return 0;
-    t->w = DT_CJK_W; t->h = g->h; t->xo = 0; t->yo = g->yo; t->adv = DT_CJK_W;
+    t->w = DT_CJK_W; t->h = g->h; t->xo = 0; t->yo = dt_cjk_yo(f, g); t->adv = DT_CJK_W;
     t->bit1 = 1; t->d = dt_cjk13.bits + g->off;
     return 1;
   }

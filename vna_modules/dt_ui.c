@@ -570,7 +570,7 @@ static void dt_build_model(void) {
                           ? TR("Starter calibrations let you measure now, roughly. Calibrate with your kit for real accuracy: about a minute per range.", "简易校准可先粗略测量。用你的校准件做精确校准：每个频率范围约一分钟。")
                           : TR("No calibration saved yet. Start with Calibrate: it takes about a minute and you only do it once.", "还没有保存校准。从“校准”开始：约一分钟，只需做一次。"))
                       : dt_menu_notes[U.sel < M_COUNT ? U.sel : 0];
-    dt_set_keys(TR("BACK", "返回"), TR("UP", "上"), TR("DOWN", "下"), TR("OPEN", "打开"));
+    dt_set_keys(TR("BACK", "返回"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("OPEN", "打开"));
     break;
   }
   case V_ADV: {
@@ -582,7 +582,7 @@ static void dt_build_model(void) {
     M.items[A_COAXT].value = "Z0, VF";
     M.n_items = A_COUNT;
     M.note = dt_adv_notes[U.sel < A_COUNT ? U.sel : 0];
-    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("OPEN", "打开"));
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("OPEN", "打开"));
     break;
   }
   case V_CHECK: {
@@ -655,7 +655,7 @@ static void dt_build_model(void) {
     for (int i = 0; i < DT_GROUPS; i++) { M.items[i].label = dt_groups[i].name; M.items[i].value = dt_groups[i].span; }
     M.n_items = DT_GROUPS;
     M.note = TR("Pick a group, then a band. Bands without a calibration go straight to the calibration steps.", "先选分组，再选波段。没有校准的波段会直接进入校准步骤。");
-    dt_set_keys(dt_band >= 0 ? TR("BACK", "返回") : TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("SELECT", "选择"));
+    dt_set_keys(dt_band >= 0 ? TR("BACK", "返回") : TR("MENU", "菜单"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("SELECT", "选择"));
     break;
   case V_BANDS: {
     M.screen = DT_SCR_LIST; M.title = dt_groups[U.group].name;
@@ -667,7 +667,7 @@ static void dt_build_model(void) {
       M.items[i].value_warn = slot < 0;
     }
     M.n_items = n;
-    dt_set_keys(TR("BACK", "返回"), TR("UP", "上"), TR("DOWN", "下"), TR("SELECT", "选择"));
+    dt_set_keys(TR("BACK", "返回"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("SELECT", "选择"));
     break;
   }
   case V_CAL_SETUP:
@@ -684,7 +684,7 @@ static void dt_build_model(void) {
     M.n_items = DT_CAL_PRESETS;
     if (dt_band >= 0) { M.items[DT_CAL_PRESETS].label = TR("This band only", "仅当前波段"); M.items[DT_CAL_PRESETS].value = dt_bands[dt_band].name; M.n_items = DT_CAL_PRESETS + 1; }
     M.note = TR("You need the OPEN, SHORT and LOAD from the kit. Takes about a minute, and every band in the range is then ready to measure.", "需要包装内的开路、短路和负载校准件。约一分钟，之后该范围内所有波段即可测量。");
-    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("START", "开始"));
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("START", "开始"));
     break;
   case V_CAL_STEP:
     M.screen = DT_SCR_CAL_STEP; M.cal_name = dt_cal_name;
@@ -763,7 +763,7 @@ static void dt_build_model(void) {
 #else
            : TR("CHANGE steps through each setting. Screen: pick Flipped if the picture is upside down with the ports on top.", "更改 切换每项设置。端口朝上时若画面颠倒请选翻转。");
 #endif
-    dt_set_keys(TR("MENU", "菜单"), TR("UP", "上"), TR("DOWN", "下"), TR("CHANGE", "更改"));
+    dt_set_keys(TR("MENU", "菜单"), TR("UP", DT_KEY_UP), TR("DOWN", DT_KEY_DOWN), TR("CHANGE", "更改"));
     break;
   }
   case V_ABOUT:
