@@ -78,7 +78,7 @@ static const struct { const char *name; freq_t f; } dt_loss_tbl[] = {
 enum { M_CHECK, M_MULTI, M_TUNE, M_SWR, M_CABLE, M_SAVED, M_CAL, M_ADV, M_SETTINGS, M_COUNT };
 enum { A_SMITH, A_RX, A_COAXT, A_COUNT };   // the SWR Chart is on the main menu: an SWR curve is a beginner's view too
 #define DT_VERSION "DT-1.16"      // shown on the About screen (H4 and V2 builds)
-#define DT_FV2_VERSION "V0.20" // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
+#define DT_FV2_VERSION "V0.21" // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
 #if defined(DT_FV2)
 #ifdef DT_FV3                     // NanoVNA-F V3: its own version number (the same number is in NANOVNA_F_V2/Makefile)
 #undef DT_FV2_VERSION
@@ -1071,6 +1071,12 @@ static void dt_cal_begin(uint8_t range) {
 // rule), while another unit reads a LOAD at the OPEN step as low as 0.59. The LOAD step settles it:
 // a LOAD that reads the same as the OPEN step did means one of the two was the wrong part.
 static uint8_t dt_cal_check(uint8_t step) {
+#if defined(DT_FV2_REVC) && !defined(DT_F1)
+  // Rev.C raw readings carry a large directivity offset, so OPEN/SHORT do not sit opposite
+  // around the origin; the shape check below does not apply. Calibration itself is valid.
+  (void)step;
+  return 0;
+#else
   int n = sweep_points, votes_load = 0, votes_open = 0, votes_short = 0, votes_open_load = 0, judged = 0;
   if (step == 0) return 0;
   for (int i = 0; i < n; i++) {
@@ -1106,6 +1112,7 @@ static uint8_t dt_cal_check(uint8_t step) {
   if (votes_open > half) return 1;
   if (votes_short > half) return 2;
   return 0;
+#endif
 }
 
 static void dt_cal_advance(void) {
