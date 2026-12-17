@@ -1,272 +1,256 @@
-# DipStick for the NanoVNA-F V2 (experimental)
+# 适用于 NanoVNA-F V2 的 DipStick 固件（实验性）
 
-DipStick as its own firmware for SYSJOINT's **NanoVNA-F V2** (4.3" touch screen,
-50 kHz to 3 GHz). The screens and the analyzer are the same source files the
-NanoVNA-H4 build uses (`vna_modules/dt_*.c`), drawn at one and a half times the
-size so they fill the 480 x 800 panel edge to edge.
+把 DipStick 作为 SYSJOINT **NanoVNA-F V2**（4.3 寸触摸屏，50 kHz 到 3 GHz）
+的独立固件。界面和分析器与 NanoVNA-H4 版本使用的是同一批源码
+（`vna_modules/dt_*.c`），按 1.5 倍尺寸绘制，正好铺满 480 x 800 面板。
 
-The F V2 ships with closed firmware. It most likely should have been open source
-from the start: the NanoVNA-F before it ran a FreeRTOS version of
-[edy555's GPL NanoVNA firmware](https://github.com/ttrftech/NanoVNA), and that
-source [was published](https://github.com/flyoob/NanoVNA-F). Anyway, now it has
-open firmware: this port is written from scratch for the board, and everything
-we learned about the hardware is in the notes below.
+F V2 出厂时是封闭固件。它当初很可能就应该开源：在它之前的 NanoVNA-F 上运行的是
+edy555 的 GPL NanoVNA 固件的 FreeRTOS 版本，而那份源码
+[已经公开](https://github.com/ttrftech/NanoVNA)。总之现在它有开源固件了：
+本移植是为这块板子从头写的，关于该硬件的一切已知信息都记录在下面的说明中。
 
-**Status: experimental.** It runs on a Rev.D unit and in a simulator of the
-board. The current build, **V0.15**, is a pre-release on the
-[Releases page](https://github.com/HamRadioDude/NanoVNA-DipStick/releases).
-Expect rough edges.
+**状态：实验性。** 已在 Rev.D 机器和板级模拟器上运行。当前版本 **V0.22**
+已发布在 [Releases 页面](https://github.com/BG7JAF/NanoVNA-DipStick/releases)。
+请预期仍有粗糙之处。
 
-**Check your screen ID first.** F V2 units are built with several different LCD
-panels. Switch the unit on holding the middle key: the top line of the update
-screen ends in `LCD:` and six digits. `LCD:004000` is the panel this port was
-written and tested on. From V0.12 DipStick also carries the settings for the
-other panels the stock firmware (v0.6.5) knows, and picks by ID the way the
-stock firmware does. `LCD:008000` has since worked on a Rev.C unit (olibob)
-and on an F V3 (anribeson); **the other IDs are untested on real units so
-far**. Please report how yours behaves, with its ID (Settings → About shows
-it too). See *Other screens* below.
+**先检查你的屏幕 ID。** F V2 采用多种不同的 LCD 面板。开机时按住中键：
+更新界面的第一行以 `LCD:` 结尾，后面是六位数字。`LCD:004000` 是本移植编写与
+测试所用的面板。从 V0.12 起，DipStick 也带上了原厂固件（v0.6.5）已知的其他面板
+设置，并像原厂固件那样按 ID 选择。`LCD:008000` 后来在 Rev.C 机器
+（olibob）和 F V3（anribeson）上验证可用；**其余 ID 至今尚未在实机上测试**。
+请把你的机器的表现连同 ID 一起反馈（设置 → 关于里也能看到）。见下面的
+*其他屏幕*。
 
-**Rev.C units need their own build.** Their processor has 64 KB of RAM. The
-standard file needs 96 KB, so on a Rev.C it stops at `Running APP...`, whatever
-the screen ID. To tell which one you have, look at the **stock** firmware's About
-screen before installing: the Hardware line says `Rev.C` or `Rev.D`. See
-*Building* below.
+**Rev.C 机器需要单独的固件。** 它们的处理器只有 64 KB RAM，标准固件需要
+96 KB，所以在 Rev.C 上会停在 `Running APP...`，与屏幕 ID 无关。要判断自己是
+哪一种，请在安装前查看**原厂**固件的 About 界面：Hardware 一行会写
+`Rev.C` 或 `Rev.D`。见下面的*编译*。
 
-**User manual:** [DipStick for NanoVNA-F V2 User Manual (PDF)](../doc/DipStick-FV2-User-Manual.pdf).
+**中文界面：** 见下面的*编译*一节，加 `ZH=1` 即可生成中文界面固件。
 
-| Main menu | Antenna Check | Charts |
+**用户手册：** [DipStick for NanoVNA-F V2 用户手册（PDF）](../doc/DipStick-FV2-User-Manual.pdf)。
+
+| 主菜单 | 天线检查 | 曲线图 |
 |---|---|---|
-| ![Main menu](../doc/dt-fv2/menu.png) | ![Antenna Check](../doc/dt-fv2/antenna-check.png) | ![Charts](../doc/dt-fv2/charts.png) |
+| ![主菜单](../doc/dt-fv2/menu.png) | ![天线检查](../doc/dt-fv2/antenna-check.png) | ![曲线图](../doc/dt-fv2/charts.png) |
 
-Working: Antenna Check, Multi-band Scan, Tune Mode, Cable Check, Coax Test, the
-charts, the open / short / load calibration wizard, saved results, settings.
+已实现：天线检查、多频段扫描、调谐模式、线缆检查、同轴电缆测试、曲线图、
+开路/短路/负载校准向导、测量结果保存、设置。
 
-Not yet: brightness control (the backlight is full on), USB, PORT 2 (S21),
-turning the screen over.
+尚未实现：亮度调节（背光常亮）、USB、PORT 2（S21）、画面翻转。
 
-## Installing, and going back
+## 安装与刷回原厂
 
-The download is called `NanoVNA-FV2_DipStick-Vx.xx.bin`, so you can tell versions
-apart. The F V2's built-in updater expects a file called **`update.bin`**, so
-the file has to be renamed before it is copied over. The updater itself is never
-touched, so you can always go back.
+下载的文件名为 `NanoVNA-FV2_DipStick-Vx.xx.bin`，便于区分版本。
+F V2 自带的升级程序要求文件名必须是 **`update.bin`**，所以复制前必须先改名。
+升级程序本身不会被改动，因此随时可以刷回去。
 
-**Before you start:** download SYSJOINT's stock firmware for your unit from
-their website and keep it somewhere safe. That file is your way back.
+**开始之前：** 从 SYSJOINT 官网下载适合你机器的原厂固件，并妥善保存。
+那个文件就是你回退的退路。
 
-1. **Rename** the download to `update.bin`.
-   - Windows: right-click the file → Rename. If you can't see the `.bin` ending,
-     turn on View → File name extensions first, or you will end up with
-     `update.bin.bin`, which the unit will not pick up.
-   - Mac: click the file, press Return, type `update.bin`.
-2. Switch the F V2 **off**. **Hold the middle key** (the square one) and switch
-   it on, with the USB cable plugged into the computer. A small drive appears
-   on the computer.
-3. **Copy `update.bin` onto that drive.** If the computer asks whether to
-   replace a file, say yes. Wait until the copy has finished, give it a few
-   more seconds, then eject the drive.
-4. Switch the unit **off and on**. DipStick starts.
+1. **把下载的文件改名为 `update.bin`。**
+   - Windows：右键文件 → 重命名。如果看不到 `.bin` 后缀，
+     先勾选“查看 → 文件扩展名”，否则会得到 `update.bin.bin`，
+     机器不会识别。
+   - Mac：点击文件，按 Return，输入 `update.bin`。
+2. 关闭 F V2 电源。**按住中键**（方块键）并开机，同时用 USB 线连接电脑。
+   电脑上会出现一个小盘。
+3. **把 `update.bin` 复制到该盘。** 如果电脑询问是否替换文件，选择“是”。
+   等复制完成，再等几秒，然后推出该盘。
+4. 机器**关机再开机**。DipStick 启动。
 
-**To go back to the stock firmware**, do exactly the same with SYSJOINT's file,
-renamed `update.bin`.
+**刷回原厂固件**：用完全相同的方法，把 SYSJOINT 的文件改名为 `update.bin` 后复制。
 
-Tested on one Rev.D unit (stock firmware v0.6.5, screen ID `004000`). If the
-screen stays blank or scrambled after installing, go back to stock the same way
-and please open an issue with your screen ID. As with any third-party firmware,
-you install it at your own risk.
+已在 Rev.D 机器上测试（原厂固件 v0.6.5，屏幕 ID `004000`）。如果安装后屏幕
+黑屏或显示错乱，请用同样方法刷回原厂固件，并把你的屏幕 ID 开一个 issue。
+和任何第三方固件一样，安装风险由你自己承担。
 
-**Keep a copy of the stock firmware your unit came with before you install.**
-One unit bought in September 2026 was reported to ship with stock v0.6.6, which
-is not on SYSJOINT's website at the time of writing, and not to work with the
-older v0.6.5 file (issue #30). If yours shows v0.6.6, ask the seller for that
-file first: without it there may be no way back to the stock firmware.
+**安装前请保留一份你的机器出厂时的原厂固件。** 有一台 2026 年 9 月购买的机器
+被反馈出厂时是 v0.6.6，而该版本在撰写本文时不在 SYSJOINT 官网上，
+且与较早的 v0.6.5 文件不兼容（issue #30）。如果你的机器显示 v0.6.6，
+请先向卖家索要该文件：否则可能无法回到原厂固件。
 
-### Other screens
+### 其他屏幕
 
-The stock firmware reads three ID bytes from the LCD at start-up and sends one
-of six register sets. DipStick V0.12 and later does the same:
+原厂固件在启动时从 LCD 读取三个 ID 字节，并发送六组寄存器设置之一。
+DipStick V0.12 及之后版本采用同样做法：
 
-| Screen ID | What DipStick sends | Tested on a real unit |
+| 屏幕 ID | DipStick 发送的内容 | 已在实机上验证 |
 |---|---|---|
-| `004000` | The first panel's set (OTM8009A type) | Yes |
-| `008000` | NT35510-type set | No |
-| `008000`, right key held at power-on | A second NT35510-type set. The stock firmware uses it when the update drive holds a file `lcd.txt` containing `1` | No |
-| `A080xx` | NT35510-type set | No |
-| `B08000` | NT35510-type set for 480 x 854 glass | No |
-| `xx82xx` | NT35510-type set | No |
-| anything else | The first panel's set, as V0.11 and earlier did | |
+| `004000` | 第一种面板的设置（OTM8009A 型） | 是 |
+| `008000` | NT35510 型设置 | 否 |
+| `008000`，开机时按住右键 | 第二组 NT35510 型设置。原厂固件在更新盘中存在内容为 `1` 的 `lcd.txt` 时使用该组 | 否 |
+| `A080xx` | NT35510 型设置 | 否 |
+| `B08000` | 480 x 854 玻璃的 NT35510 型设置 | 否 |
+| `xx82xx` | NT35510 型设置 | 否 |
+| 其他 | 与 V0.11 及更早版本相同，使用第一种面板的设置 | |
 
-If your unit shows `LCD:008000` and the picture is wrong, look on the update
-drive for a file called `lcd.txt`. If it is there, switch on holding the right
-key and say in your report whether that fixed it.
+如果你的机器显示 `LCD:008000` 且画面不对，请在更新盘中查找名为 `lcd.txt` 的
+文件。若存在该文件，请在开机时按住右键，并在反馈中说明是否解决了问题。
 
-DipStick keeps its settings and calibrations in the second half of the
-processor's flash (from `0x08080000`). The stock firmware keeps its own in the
-first half (`0x08048000` to `0x0807FFFF`), which DipStick does not write to.
+DipStick 把设置和校准数据保存在处理器的第二块 Flash 中（从 `0x08080000` 开始）。
+原厂固件把自身数据保存在前一半（`0x08048000` 到 `0x0807FFFF`），
+DipStick 不会写入那里。
 
-## Using it
+## 使用方法
 
-Left and right keys move, the middle key selects, holding the middle key goes
-back. Touch works everywhere too. The first start asks for three taps to line
-the touch panel up. Then start with **Calibrate**: nothing is calibrated out of
-the box.
+左右方向键移动，中键选择，长按中键返回。触摸在所有界面都可用。
+首次开机需要点按三下完成触摸面板校准。然后从**校准**开始：
+出厂状态下没有任何校准数据。
 
-### Your call sign on the main menu
+### 在主菜单显示你的呼号
 
-As with the stock firmware, put a text file called `callsign.txt` on the update
-drive (the one `update.bin` goes on, see *Installing*) and switch the unit off
-and on. Its text appears on the main menu, above the keys. Up to 50 characters,
-plain letters without accents; a longer file is ignored, as stock does. For
-example: `N0CALL Alex alex@example.com`. Delete the file to remove the line.
-DipStick only reads the drive, it never writes to it. Tested on a Rev.C unit and
-on a Rev.D unit. The F V3 build leaves it out for now: how that unit's drive
-chip is wired has not been checked.
+与原厂固件一样，把名为 `callsign.txt` 的文本文件放到更新盘
+（即放置 `update.bin` 的那个盘，见*安装*），然后关机再开机。
+其中的文字会显示在主菜单按键区的上方。最多 50 个字符，纯字母、不带重音；
+文件过长会被忽略（与原厂一致）。例如：`N0CALL Alex alex@example.com`。
+删除该文件即可去掉这一行。DipStick 只读取该盘，从不写入。
+已在 Rev.C 与 Rev.D 机器上测试。F V3 版本暂未包含此功能：
+该机器存储芯片的接线方式尚未确认。
 
-## Building
+## 编译
 
-Needs only `arm-none-eabi-gcc` (with newlib-nano):
+只需要 `arm-none-eabi-gcc`（启用 newlib-nano）：
 
     make -C NANOVNA_F_V2
 
-The result is `NANOVNA_F_V2/build/NanoVNA-FV2_DipStick-<version>.bin`, for Rev.D.
+产物为 `NANOVNA_F_V2/build/NanoVNA-FV2_DipStick-<版本>.bin`，对应 Rev.D。
 
-**Rev.C** has a different processor (64 KB RAM) and screen, so it needs its own
-build: `make -C NANOVNA_F_V2 REVC=1`, giving `NanoVNA-FV2-RevC_DipStick-<version>.bin`.
-It has been tested on one unit (screen ID `008000`). Do not mix the two files up.
-It leaves the screen as the bootloader set it up, so *Other screens* above does
-not apply to it. It keeps its settings at `0x0803C000` to `0x08046FFF`, inside the program area:
-the stock firmware overwrites them. So after going from stock to DipStick, redo
-the touch calibration and the calibrations. On the unit tested, updating DipStick
-keeps both.
+**Rev.C** 使用不同的处理器（64 KB RAM）和屏幕，因此需要单独编译：
+`make -C NANOVNA_F_V2 REVC=1`，产物为
+`NanoVNA-FV2-RevC_DipStick-<版本>.bin`。
+已在一台机器上测试（屏幕 ID `008000`）。两个文件不要弄混。
+它不改动引导加载程序设置的屏幕状态，因此上面的*其他屏幕*一节对 Rev.C 不适用。
+它的设置保存在 `0x0803C000` 到 `0x08046FFF`，位于程序区内：
+原厂固件会覆盖该区域。因此从原厂固件切到 DipStick 后，需要重新做触摸校准和
+射频校准。在测试机上，升级 DipStick 会同时保留这两项。
 
-**Chinese UI** (FV2 and Rev.C): add `ZH=1`, e.g.
-`make -C NANOVNA_F_V2 REVC=1 ZH=1`, giving `NanoVNA-FV2-RevC_DipStick-<version>-zh.bin`.
-The text comes from `TR("English", "中文")` in `vna_modules/dt_ui.c`,
-`dt_screens.c` and `dipstick.c`. The glyph table `dt_cjk.c` is generated
-from those sources with Noto Sans SC (`fontwork/NotoSansSC.ttf`, SIL OFL;
-see `tools/dtfont_zh.py`), so rerun the generator after changing any text:
-`python3 ../tools/dtfont_zh.py ../vna_modules/dt_ui.c ../vna_modules/dt_screens.c dipstick.c ../vna_modules/dt_analyzer.c`
-from this directory.
+**中文界面**（FV2 与 Rev.C）：加上 `ZH=1`，例如
+`make -C NANOVNA_F_V2 REVC=1 ZH=1`，产物为
+`NanoVNA-FV2-RevC_DipStick-<版本>-zh.bin`（Rev.D 则为
+`make -C NANOVNA_F_V2 ZH=1`，产物 `NanoVNA-FV2_DipStick-<版本>-zh.bin`）。
+文字来自 `vna_modules/dt_ui.c`、`dt_screens.c` 和 `dipstick.c` 中的
+`TR("English", "中文")` 宏；字形表 `dt_cjk.c` 由这些源码配合 Noto Sans SC
+（`fontwork/NotoSansSC.ttf`，SIL OFL 许可）生成，
+生成脚本见 `tools/dtfont_zh.py`。**改动任何文字后都要重新生成字形表**，
+在仓库根目录执行：
 
-| File | What it is |
+    python3 tools/dtfont_zh.py vna_modules/dt_ui.c vna_modules/dt_screens.c \
+        vna_modules/dt_analyzer.c NANOVNA_F_V2/dipstick.c
+
+脚本只渲染源码字符串中实际出现的汉字，因此先翻译、再重新生成即可；
+输出固定写入 `NANOVNA_F_V2/dt_cjk.c`。
+
+| 文件 | 内容 |
 |---|---|
-| `dipstick.c` | The firmware under the screens: sweeps, one-port calibration, storage, keys, touch. It supplies the NanoVNA-D names that `dt_ui.c` and `dt_analyzer.c` are written against |
-| `hw.c` | Board support: clock, screen, keys, touch, battery, flash |
-| `rf.c` | Signal source, receiver switching and sampling |
-| `rf_v3.c` | The same for the NanoVNA-F V3 (experimental, see below) |
-| `dt_fonts_x15.c` | The DipStick fonts at one and a half times size (`tools/dtfont.py NANOVNA_F_V2 1.5`) |
-| `otm8009a_init.h` | Register set for the LCD panel with screen ID `004000` |
-| `lcd_panels.h` | Register sets for the other LCD panels, by screen ID |
+| `dipstick.c` | 界面之下的固件本体：扫频、单端口校准、存储、按键、触摸。它提供 `dt_ui.c` 和 `dt_analyzer.c` 所依赖的 NanoVNA-D 名称 |
+| `hw.c` | 板级支持：时钟、屏幕、按键、触摸、电池、Flash |
+| `rf.c` | 信号源、接收切换与采样 |
+| `rf_v3.c` | 同上，但用于 NanoVNA-F V3（实验性，见下文） |
+| `dt_fonts_x15.c` | 1.5 倍尺寸的 DipStick 字体（`tools/dtfont.py NANOVNA_F_V2 1.5`） |
+| `otm8009a_init.h` | 屏幕 ID `004000` 所用 LCD 面板的寄存器设置 |
+| `lcd_panels.h` | 其他 LCD 面板按屏幕 ID 分类的寄存器设置 |
 
-No interrupts and no RTOS: one loop sweeps, reads the keys and draws.
+没有中断、没有 RTOS：一个循环负责扫频、读按键和绘图。
 
-## NanoVNA-F V3 (experimental build)
+## NanoVNA-F V3（实验版本）
 
-`make -C NANOVNA_F_V2 V3=1` builds `NanoVNA-FV3_DipStick-<version>.bin` for
-SYSJOINT's **NanoVNA-F V3**. Nobody on the project has one, so it depends on
-V3 owners who are willing to test and report back.
+`make -C NANOVNA_F_V2 V3=1` 会为 SYSJOINT **NanoVNA-F V3** 生成
+`NanoVNA-FV3_DipStick-<版本>.bin`。项目组里没有人拥有该机器，
+因此它依赖 V3 用户愿意测试并反馈。
 
-**What has run on a real V3 so far:** the first build, V0.1, on one unit
-(Rev.B board, MAX-type synthesizers, screen ID 008000), tested by anribeson.
-The screen and the touch panel work, it calibrates, it read antennas the tester knows
-well and a 50 ohm load correctly after calibrating, and going back to the
-stock firmware worked. Boards with LMX-type synthesizers have not been tried.
+**目前已在真实 V3 上运行过的：** 第一个版本 V0.1，在一台机器上运行
+（Rev.B 板、MAX 型合成器、屏幕 ID 008000），由 anribeson 测试。
+屏幕与触摸面板正常，可以校准；校准后读取已知天线与 50 欧姆负载结果正确；
+刷回原厂固件也正常。尚未在 LMX 型合成器的板子上测试。
 
-What it is built from: the F V2 port, plus a new signal file (`rf_v3.c`)
-written from what the V3's stock firmware (App v0.6.0) sends to its chips. The
-stock firmware was run in an emulator and its output recorded; the new code's
-output was compared with it for 370 frequencies and for the start-up sequence,
-on both kinds of V3 board, and matches (with one intended difference, noted in
-`rf_v3.c`). That shows the chips get the same settings. It does not show that a
-measurement works: the receiver, the switches and the timing can only be
-checked on a real unit. On the one unit tested so far, they work.
+它的构成：F V2 移植版本，加上一个新的信号文件（`rf_v3.c`），
+该文件依据 V3 原厂固件（App v0.6.0）与芯片通信的内容编写。
+原厂固件在模拟器中运行并记录输出；新代码的输出与之在两种 V3 板型上、
+针对 370 个频点和启动流程逐点比对，结果一致（仅有一处有意为之的差异，
+已在 `rf_v3.c` 中注明）。这说明芯片收到的设置相同，但并不能证明测量可用：
+接收机、开关和时序只能在实机上验证。目前测试的那台机器上一切正常。
 
-Before you try it:
+开始之前请注意：
 
-- Install it the way you install SYSJOINT's own `update.bin` on your V3, and
-  keep their `update.bin` at hand: copying it back the same way returns the unit
-  to stock. The bootloader is not touched. Both directions worked on the unit
-  tested.
-- Your stock settings and calibrations live in files on the unit's drive and are
-  left alone. DipStick keeps its own at `0x0803C000` to `0x08046FFF`, inside the
-  program area, so going back to stock and then to DipStick again starts fresh.
-- Range is 50 kHz to 3 GHz for now, reflection (port 1) only, like the F V2 port.
-- The start screen says which synthesizers it found (`LMX type` or `MAX type`).
-  On MAX-type boards frequencies are rounded to 10 kHz, as those chips step.
-- The backlight runs at full brightness, and the buzzer is not used.
-- The picture fills the panel: 480 x 798 of its 480 x 800 pixels.
-- Calibrate before you judge a reading: nothing is calibrated out of the box.
+- 按安装 SYSJOINT 自家 `update.bin` 的方式安装它，并留好他们的 `update.bin`：
+  用同样方法复制回去即可让机器回到原厂固件。引导加载程序不会被改动。
+  在测试机上两个方向都验证通过。
+- 你的原厂设置和校准数据保存在机器盘上的文件里，不会被影响。
+  DipStick 的数据保存在 `0x0803C000` 到 `0x08046FFF`，位于程序区内，
+  因此刷回原厂再刷回 DipStick 会重新开始。
+- 目前频率范围为 50 kHz 到 3 GHz，仅反射（端口 1），与 F V2 移植版本相同。
+- 开机画面会显示检测到的合成器类型（`LMX type` 或 `MAX type`）。
+  在 MAX 型板子上频率按 10 kHz 取整，因为这类芯片就是这样步进的。
+- 背光为全亮度，蜂鸣器未使用。
+- 画面铺满面板：480 x 800 像素中的 480 x 798。
+- 请先校准再评价读数：出厂状态下没有任何校准数据。
 
-If you test it, open an issue with: what the start screen says, the screen ID
-from the About line, whether the screen and touch work, and what Antenna Check
-shows after a calibration with a 50 ohm load fitted. If inductive and capacitive
-loads read swapped, say so: that is one of the things that could not be checked.
+如果你愿意测试，请开 issue 并附上：开机画面的内容、About 行里的屏幕 ID、
+屏幕与触摸是否正常，以及装上 50 欧姆负载并校准后天线检查显示的结果。
+如果感性负载与容性负载读数互换，请说明：这正是无法预先验证的项目之一。
 
-What is known about the V3 hardware, all from the stock firmware:
+关于 V3 硬件的已知信息，全部来自原厂固件：
 
-| Part | What it is |
+| 部件 | 说明 |
 |---|---|
-| Processor family, clock, screen bus, panels, keys, touch, battery pin | As on the F V2 Rev.D (same pins, same screen register sets by ID) |
-| Backlight, buzzer | PA2 (timer 2, channel 3), PA10 (timer 1, channel 3) |
-| Signal, 23.5 MHz and up | Synth 1. Synth 2 runs 44.99 MHz above it |
-| Signal below 23.5 MHz | Si5351 A (I2C on PB8, PB9), output 1; synth 2 still 44.99 MHz above |
-| Second mixer | Si5351 B (I2C on PB0, PB1), output 0, 44.84 MHz. The receiver's output is 150 kHz |
-| Board type | PC12 high: LMX2572-type synthesizers (PB13 clock, PB15 data, PE3 and PE2 selects). PC12 low: MAX2870-type (PE3 data; PE4, PE2 and PE5, PE6 clock and latch) |
-| Synthesizer reset | PA9, pulsed at start-up; PB12 held high |
-| Source select | PA7 high from 23.5 MHz up |
-| Receiver gain | PC1, PC2, four steps |
-| Receiver input | PC3 high for the first reading, low for the second; PC4, PC5, PA1, PA5 low for both |
-| Sampling | ADC1 channel 6 (PA6), 1.5 MHz |
+| 处理器系列、时钟、屏幕总线、面板、按键、触摸、电池引脚 | 与 F V2 Rev.D 相同（引脚相同，屏幕寄存器设置也按 ID 相同） |
+| 背光、蜂鸣器 | PA2（定时器 2 通道 3）、PA10（定时器 1 通道 3） |
+| 信号，23.5 MHz 及以上 | 合成器 1。合成器 2 比它高 44.99 MHz |
+| 23.5 MHz 以下的信号 | Si5351 A（I2C 在 PB8、PB9），输出 1；合成器 2 仍高 44.99 MHz |
+| 第二个混频器 | Si5351 B（I2C 在 PB0、PB1），输出 0，44.84 MHz。接收机输出为 150 kHz |
+| 板型 | PC12 高电平：LMX2572 型合成器（PB13 时钟、PB15 数据、PE3 与 PE2 选择）。PC12 低电平：MAX2870 型（PE3 数据；PE4、PE2 与 PE5、PE6 时钟与锁存） |
+| 合成器复位 | PA9，启动时脉冲；PB12 保持高电平 |
+| 信号源选择 | 23.5 MHz 以上 PA7 高电平 |
+| 接收机增益 | PC1、PC2，四档 |
+| 接收机输入 | 第一次采样 PC3 高电平，第二次低电平；PC4、PC5、PA1、PA5 两次都为低电平 |
+| 采样 | ADC1 通道 6（PA6），1.5 MHz |
 
-Not known yet: which reading is the reference (taken as the first), the port 2
-switch setting, the hardware revisions (the stock firmware names Rev.B to
-Rev.H), and the size of the flash.
+尚不清楚：哪一路采样是参考通道（按第一次为参考处理）、端口 2 的开关设置、
+硬件版本号（原厂固件命名为 Rev.B 到 Rev.H），以及 Flash 容量。
 
-## Hardware notes (Rev.D)
+## 硬件笔记（Rev.D）
 
-The board is undocumented. These notes were worked out on a Rev.D unit and from
-how its stock firmware drives the hardware. No SYSJOINT code is included here;
-the LCD panel's register settings are the values their firmware sends.
+该板没有公开文档。以下信息是在一台 Rev.D 机器上、并根据其原厂固件驱动硬件的
+方式摸索出来的。此处不含任何 SYSJOINT 的代码；LCD 面板的寄存器设置取自
+他们固件发送的值。
 
-| Part | What it is |
+| 部件 | 说明 |
 |---|---|
-| Processor | Artery AT32F403AVGT7 (Cortex-M4, 1 MB flash in two banks, 96 KB RAM), 12 MHz crystal, run at 168 MHz |
-| Screen | 480 x 800 IPS, 16-bit parallel bus (FSMC NE1, register select on A16), reset on PD13. Controller: OTM8009A type on screen ID `004000`; other units have NT35510-type panels (see *Other screens*) |
-| Touch | Resistive, XPT2046-type controller |
-| Low-band source | Si5351 (24 MHz reference), below 135 MHz: CLK1 is the test signal, CLK0 the same plus 150 kHz |
-| High-band source | Two synthesizers with the HMC830 register set (24 MHz reference), 135 MHz up: one for the test signal, one for the same plus 150 kHz |
-| Receiver | One mixer; its 150 kHz output goes to the processor's ADC, sampled at 1.5 MHz (10 samples a cycle) |
-| Storage | 16 MB SPI flash (the bootloader's drive). DipStick only reads `callsign.txt` from it |
+| 处理器 | Artery AT32F403AVGT7（Cortex-M4，1 MB Flash 分两个 bank，96 KB RAM），12 MHz 晶振，运行于 168 MHz |
+| 屏幕 | 480 x 800 IPS，16 位并行总线（FSMC NE1，寄存器选择为 A16），复位在 PD13。控制器：屏幕 ID `004000` 为 OTM8009A 型；其他机器为 NT35510 型面板（见*其他屏幕*） |
+| 触摸 | 电阻式，XPT2046 型控制器 |
+| 低频段信号源 | Si5351（24 MHz 参考），135 MHz 以下：CLK1 为测试信号，CLK0 为其加上 150 kHz |
+| 高频段信号源 | 两个使用 HMC830 寄存器设置的合成器（24 MHz 参考），135 MHz 以上：一个产生测试信号，另一个为其加上 150 kHz |
+| 接收机 | 一个混频器；其 150 kHz 输出送入处理器 ADC，以 1.5 MHz 采样（每周期 10 个采样点） |
+| 存储 | 16 MB SPI Flash（引导加载程序的盘）。DipStick 只从中读取 `callsign.txt` |
 
-Flash layout: bootloader `0x08000000` (64 KB), application `0x08010000`, stock
-firmware's settings `0x08048000` to `0x0807FFFF`, second bank `0x08080000` (512 KB).
+Flash 布局：引导加载程序 `0x08000000`（64 KB），应用程序 `0x08010000`，
+原厂固件设置 `0x08048000` 到 `0x0807FFFF`，第二个 bank `0x08080000`（512 KB）。
 
-| Signal | Pin |
+| 信号 | 引脚 |
 |---|---|
-| Keys left / middle / right (pressed = high) | PC9 / PC8 / PC7 |
-| LCD data, control | FSMC: PD0, 1, 4, 5, 7, 8, 9, 10, 11, 14, 15 and PE7 to PE15 |
-| LCD reset / backlight (timer 1 channel 3) | PD13 / PA10 |
-| Touch SCK / MISO / MOSI / select | PB3 / PB4 / PB5 / PD6 |
-| SPI flash select | PE1 |
-| Battery, half its voltage (ADC channel 10) | PC0 |
-| Receiver output (ADC channel 6) | PA6 |
+| 左右中按键（按下为高电平） | PC9 / PC8 / PC7 |
+| LCD 数据、控制 | FSMC：PD0、1、4、5、7、8、9、10、11、14、15 与 PE7 至 PE15 |
+| LCD 复位 / 背光（定时器 1 通道 3） | PD13 / PA10 |
+| 触摸 SCK / MISO / MOSI / 选择 | PB3 / PB4 / PB5 / PD6 |
+| SPI Flash 选择 | PE1 |
+| 电池（电压的一半，ADC 通道 10） | PC0 |
+| 接收机输出（ADC 通道 6） | PA6 |
 | Si5351 I2C SCL / SDA | PB8 / PB9 |
-| Synthesizer 1 (test signal) SEN / SCK / SDI | PE2 / PE4 / PE3 |
-| Synthesizer 2 (local oscillator) SEN / SCK / SDI | PE6 / PE5 / PE3 |
-| Source select: Si5351 / synthesizers | PA7 = 1, PB1 = 0 / PA7 = 0, PB1 = 1 |
-| Receiver gain, two bits | PC1, PC2 |
-| Receiver input: reflection bridge / PORT 2 | PA5 = 1, PB0 = 0 / PA5 = 0, PB0 = 1 |
-| Bridge: reference / test port / internal standard | PC3, PC4 = 0, 1 / 0, 0 / 1, 0 |
-| Board version straps | PA1, PA3, PA4 |
+| 合成器 1（测试信号）SEN / SCK / SDI | PE2 / PE4 / PE3 |
+| 合成器 2（本振）SEN / SCK / SDI | PE6 / PE5 / PE3 |
+| 信号源选择：Si5351 / 合成器 | PA7 = 1, PB1 = 0 / PA7 = 0, PB1 = 1 |
+| 接收机增益，两位 | PC1、PC2 |
+| 接收机输入：反射桥 / PORT 2 | PA5 = 1, PB0 = 0 / PA5 = 0, PB0 = 1 |
+| 电桥：参考 / 测试口 / 内置标准 | PC3、PC4 = 0、1 / 0、0 / 1、0 |
+| 板型识别跳线 | PA1、PA3、PA4 |
 
-A reflection reading is the test-port reading divided by the reference reading,
-taken one after the other on the same receiver. The usual open / short / load
-correction does the rest.
+反射读数是测试口读数除以参考读数，两者在同一个接收机上先后取得。
+常规的开路 / 短路 / 负载校正负责完成其余工作。
 
-Still unknown: PA8 (the stock firmware raises it while sweeping), PB7, PC5, PC10
-and PC12 (set at start-up; DipStick holds them at the levels the stock firmware
-leaves), and a separate chip on SPI2 (select PB12, ready PD12, reset PA9) that
-DipStick does not use.
+仍不清楚：PA8（原厂固件在扫频期间会拉高）、PB7、PC5、PC10 和 PC12
+（启动时设置；DipStick 保持它们处于原厂固件留下的电平），
+以及 SPI2 上的另一颗芯片（选择 PB12，就绪 PD12，复位 PA9），DipStick 未使用。
 
-GPL v3 or later, same as NanoVNA-D.
+GPL v3 或更高版本，与 NanoVNA-D 相同。

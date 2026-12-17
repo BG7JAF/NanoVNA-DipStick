@@ -1,431 +1,448 @@
-# Dude Tested and Friends firmware for the NanoVNA-H4
+# 适用于 NanoVNA-H4 的 DipStick 固件（Dude Tested，中文版）
 
-Turn a NanoVNA-H4 into an easy, handheld antenna analyzer: hold it with the
-ports on top, pick a band, read the SWR. Calibration walks you through it with
-an arrow pointing at the right connector.
+把 NanoVNA-H4 变成一台趁手的手持天线分析仪：端口朝上握在手里，选一个频段，
+读驻波比。校准向导会用箭头指向该接哪个校准件。
 
-Built on [NanoVNA-D](https://github.com/DiSlord/NanoVNA-D) by DiSlord, which is
-based on the original [NanoVNA](https://github.com/ttrftech/NanoVNA) by edy555.
+本固件基于 DiSlord 的 [NanoVNA-D](https://github.com/DiSlord/NanoVNA-D)，
+而 NanoVNA-D 又源自 edy555 的开源项目
+[NanoVNA](https://github.com/ttrftech/NanoVNA)。
 
-**Bug reports and feature requests: please use
-[GitHub Issues](https://github.com/HamRadioDude/NanoVNA-DipStick/issues)**,
-not YouTube comments or email. Everything stays in one place, nothing gets
-forgotten, and others can see what's already reported or planned.
-From DT-1.0 every screen is DipStick's own; for the full stock NanoVNA-D
-screens, flash stock NanoVNA-D.
+> **这是中文本地化分支。** 界面文字来自源码中的 `TR("English", "中文")`，
+> 字形表由 Noto Sans SC 生成（见 `tools/dtfont_zh.py` 与
+> `vna_modules/FONTS-LICENSE.md`）。英文原版说明见上游仓库
+> [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick)。
 
-**Current version: [DT-1.16](../../releases/tag/DT-1.16)** (tested on a real H4, hardware 4.3_MS). Test
-builds are on the Releases page as pre-releases; each one's notes say
-how far it has been tested, and [RELEASING.md](RELEASING.md) says how to
-report that one works. What's new in each version is in
-[CHANGELOG-DT.md](CHANGELOG-DT.md).
+**问题反馈与功能建议：请使用
+[GitHub Issues](https://github.com/BG7JAF/NanoVNA-DipStick/issues)**，
+不要发到 YouTube 评论或邮件。所有信息都集中在一处，不会被遗漏，别人也能看到
+已经报告过或在计划中的内容。从 DT-1.0 起，每一个界面都是 DipStick 自己的；
+想用原版 NanoVNA-D 界面，请刷回官方固件。
 
-**Project status:** new features are paused for a week or two while calibration
-storage and memory are reworked. Bug fixes and test reports are welcome.
-Details: [issue #147](../../issues/147).
+**当前版本：[DT-1.16](../../releases/tag/DT-1.16)** （在真实 H4 上测试通过，
+硬件版本 4.3_MS）。测试版以预发布形式放在 Releases 页面，每一版都注明测试到
+什么程度，[RELEASING.md](RELEASING.md) 里说明了如何反馈“这台能用”。
+每个版本的新内容见 [CHANGELOG-DT.md](CHANGELOG-DT.md)。
 
-**Known issue on the H4:** installing DT-1.16 over the stock firmware erases the
-factory calibration ([issue #127](../../issues/127)). Make the backup in the
-install steps first. A fix is being tested for DT-1.17.
+**项目状态：** 新功能暂停一到两周，正在重构校准数据的存储与内存管理。
+欢迎提交问题修复和测试报告。详情见 [issue #147](../../issues/147)。
 
-**User manual:** [DipStick User Manual (PDF)](doc/DipStick-User-Manual.pdf),
-with annotated pictures of every screen.
+**H4 上的已知问题：** 在原厂固件上覆盖安装 DT-1.16 会擦除出厂校准数据
+（[issue #127](../../issues/127)）。请务必先按安装步骤做好备份。
+该问题的修复正在 DT-1.17 上测试。
 
-**Quick answers:** the [FAQ](FAQ.md) covers which unit takes which file, going
-back to stock, calibrations, and the questions asked most often.
+**用户手册：** [DipStick 用户手册（PDF）](doc/DipStick-User-Manual.pdf)，
+内含每个界面的带标注截图。
 
-| Main menu | Calibrate | Antenna Check | Multi-band scan |
+**快速解答：** [FAQ](FAQ.md) 覆盖了“哪个固件该用哪个文件”“如何刷回原厂”
+“校准相关问题”以及被问得最多的其他问题。
+
+| 主菜单 | 校准 | 天线检查 | 多频段扫描 |
 |---|---|---|---|
-| ![Main menu](doc/dt/main-menu.png) | ![Calibrate](doc/dt/calibrate-open.png) | ![Antenna Check](doc/dt/antenna-check.png) | ![Multi-band scan](doc/dt/multi-band-scan.png) |
+| ![主菜单](doc/dt/main-menu.png) | ![校准](doc/dt/calibrate-open.png) | ![天线检查](doc/dt/antenna-check.png) | ![多频段扫描](doc/dt/multi-band-scan.png) |
 
-| SWR chart | Smith chart | Cable Check | Coax Test |
+| 驻波比曲线 | 史密斯圆图 | 线缆检查 | 同轴电缆测试 |
 |---|---|---|---|
-| ![SWR chart](doc/dt/chart-swr.png) | ![Smith chart](doc/dt/chart-smith.png) | ![Cable Check](doc/dt/cable-check.png) | ![Coax Test](doc/dt/coax-test.png) |
+| ![驻波比曲线](doc/dt/chart-swr.png) | ![史密斯圆图](doc/dt/chart-smith.png) | ![线缆检查](doc/dt/cable-check.png) | ![同轴电缆测试](doc/dt/coax-test.png) |
 
-## DipStick Lite for the 2.8" NanoVNA-H
+## 适用于 2.8 寸 NanoVNA-H 的 DipStick Lite
 
-Got the smaller **2.8" NanoVNA-H** instead of the H4? **DipStick Lite** puts
-DipStick's antenna tools on it: Antenna Check, Tune Mode, SWR Chart, Cable
-Check, Coax Test and the calibration wizard, in portrait with the ports on top,
-in DipStick's smooth fonts.
+买到的是小一号的 **2.8 寸 NanoVNA-H**？**DipStick Lite** 把 DipStick 的
+天线工具装到它上面：天线检查、调谐模式、驻波比曲线、线缆检查、同轴电缆测试
+和校准向导，竖屏布局、端口朝上，使用 DipStick 的平滑字体。
 
-**Current version: [Lite 0.16](../../releases/tag/lite-0.16).** Four real 2.8" units passed every check on the last test build, and the release files are those same files, byte for byte.
-New in 0.16: MENU and BACK are the last key at the bottom right, ADS-B 978 and 1090, long lists say when there is more, the power-on hang is fixed, and Cable Check reads short cables better.
+**当前版本：[Lite 0.16](../../releases/tag/lite-0.16)。** 在最后一个测试版本上，
+有四台真实的 2.8 寸机器通过了全部检查，发布文件与测试文件逐字节相同。
+0.16 的新内容：MENU 和 BACK 统一放在右下角最后一个按键，支持 ADS-B 978 与 1090，
+长列表会提示还有更多内容，开机卡死问题已修复，线缆检查对短线的读取更准。
 
-**Two files. Install one or the other:**
+**两个文件，二选一安装：**
 
-| File | Smith chart | SD card support |
+| 文件 | 史密斯圆图 | SD 卡支持 |
 |---|---|---|
-| `NanoVNA-H_DipStick-Lite-0.16.bin` | No | Yes |
-| `NanoVNA-H_DipStick-Lite-0.16-smith.bin` | Yes | No |
+| `NanoVNA-H_DipStick-Lite-0.16.bin` | 无 | 有 |
+| `NanoVNA-H_DipStick-Lite-0.16-smith.bin` | 有 | 无 |
 
-The chip has no room for both. SD card support on Lite means the `sd_list`, `sd_read` and `sd_delete` console commands and running a `config.ini` from a card at power-on. Lite's screens never use the card, so unless you use those, the Smith file loses you nothing. If your H has a card slot, take the card out for the Smith file. You can swap between the two files without losing calibrations.
+芯片空间装不下两者。Lite 的 SD 卡支持指的是 `sd_list`、`sd_read`、`sd_delete`
+这三条串口命令，以及开机时从卡上运行 `config.ini`。Lite 的界面从不使用 SD 卡，
+所以除非你要用这些功能，选史密斯圆图版本不会损失什么。如果你的 H 带卡槽，
+刷史密斯版本时请把卡拔出来。两个文件之间随意切换不会丢失校准数据。
 
-<img src="doc/dt-lite/smith-chart.png" width="240" alt="Smith Chart on DipStick Lite">
+<img src="doc/dt-lite/smith-chart.png" width="240" alt="DipStick Lite 上的史密斯圆图">
 
-**User manual:** [DipStick Lite User Manual (PDF)](doc/DipStick-Lite-User-Manual.pdf).
+**用户手册：** [DipStick Lite 用户手册（PDF）](doc/DipStick-Lite-User-Manual.pdf)。
 
-| Menu | Antenna Check | Tune Mode | SWR Chart | Cable Check | Coax Test | Calibrate |
+| 菜单 | 天线检查 | 调谐模式 | 驻波比曲线 | 线缆检查 | 同轴电缆测试 | 校准 |
 |---|---|---|---|---|---|---|
-| ![Menu](doc/dt-lite/menu.png) | ![Antenna Check](doc/dt-lite/antenna-check.png) | ![Tune Mode](doc/dt-lite/tune.png) | ![SWR Chart](doc/dt-lite/swr-chart.png) | ![Cable Check](doc/dt-lite/cable-check.png) | ![Coax Test](doc/dt-lite/coax-test.png) | ![Calibrate](doc/dt-lite/calibrate.png) |
+| ![菜单](doc/dt-lite/menu.png) | ![天线检查](doc/dt-lite/antenna-check.png) | ![调谐模式](doc/dt-lite/tune.png) | ![驻波比曲线](doc/dt-lite/swr-chart.png) | ![线缆检查](doc/dt-lite/cable-check.png) | ![同轴电缆测试](doc/dt-lite/coax-test.png) | ![校准](doc/dt-lite/calibrate.png) |
 
-**Coax Test** (Lite 0.6+ and DT-1.06+): measure a cable with its far
-end open, then shorted, and it works out the cable's impedance (Z0), with no
-length or VF needed. Enter the real length first and it also works out the
-velocity factor. Handy for odd or home-made transmission lines.
+**同轴电缆测试**（Lite 0.6+ 与 DT-1.06+）：先让电缆远端开路测一次，再短路测一次，
+即可算出电缆的特性阻抗（Z0），不需要知道长度和速度因子。若先填入实际长度，
+还会顺带算出速度因子。对非常规或自制的传输线很方便。
 
-- **Install:** new to this? Follow the [step-by-step guide](INSTALL-Lite.md). In short, the same way as on the H4 (below), with `NanoVNA-H_DipStick-Lite-x.y.bin`.
-  From the stock firmware, update (DFU) mode is under CONFIG → EXPERT SETTINGS → DFU.
-  **Use dfu-util on the H.** Many H units show *NVM size 64 KB* in
-  STM32CubeProgrammer even though they have the full 128 KB, and
-  STM32CubeProgrammer won't write a file bigger than the size it shows. dfu-util
-  doesn't check, and Lite installs and keeps its calibrations on these units
-  ([issue #89](../../issues/89)). If STM32CubeProgrammer shows 128 KB you can use
-  it instead: back up 128 KB (size `0x20000`). The two dfu-util commands for the H
-  are:
+- **安装：** 新手请看[分步教程](INSTALL-Lite.md)。简单说，与下面的 H4 相同，
+  只是文件名为 `NanoVNA-H_DipStick-Lite-x.y.bin`。
+  从原厂固件升级时，更新（DFU）模式在 CONFIG → EXPERT SETTINGS → DFU。
+  **在 H 上请使用 dfu-util。** 很多 H 机器在 STM32CubeProgrammer 里只显示
+  *NVM size 64 KB*，实际却有完整的 128 KB，而 STM32CubeProgrammer 无法写入
+  比它显示容量更大的文件。dfu-util 不做这个检查，在这些机器上刷 Lite 没问题，
+  校准数据也能保留（[issue #89](../../issues/89)）。若 STM32CubeProgrammer
+  显示 128 KB 也可以用它，但要按 128 KB（大小 `0x20000`）备份。
+  在 H 上使用 dfu-util 的两条命令是：
   ```
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:131072 -U h-backup.bin
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-x.y.bin
   ```
-  Never flash the H4 file onto an H, or the Lite file onto an H4.
-- **Update mode**: Menu → Settings → Firmware (press twice), or hold the jog
-  button in while switching on.
-- **Calibrations** already saved on your H aren't erased. DipStick Lite uses
-  calibration slots 0 (HF ALL, 1.5 to 31 MHz), 1 (VHF/UHF) and 2 (LoRa/33cm);
-  calibrate each range you use before trusting a reading.
-- **Screen** and **Jog** under Settings turn the picture the other way up or
-  reverse the jog, if your H is built differently.
-- **Sweep points:** 101 per sweep (Antenna Check, SWR Chart, Cable Check, Coax
-  Test, calibration), the same as stock firmware on the H; the H4 version uses
-  201. Tune Mode measures one frequency over and over.
-- **Features:** DipStick Lite is essentially feature-complete. The H's chip is
-  nearly full (about 6 KB of its 96 KB left), so from here Lite gets bug fixes
-  and small tweaks. New features go to the H4 version first and come to Lite
-  only if they fit. The H4 still has room to grow.
+  千万不要把 H4 的文件刷到 H 上，也不要把 Lite 的文件刷到 H4 上。
+- **进入更新模式**：菜单 → 设置 → 固件更新（连按两次），或开机时按住旋钮。
+- **已有的校准数据不会被擦除。** DipStick Lite 使用校准槽位 0（HF 全频段，
+  1.5–31 MHz）、1（VHF/UHF）和 2（LoRa/33cm）；请分别校准你实际使用的频段，
+  再相信读数。
+- 设置里的 **屏幕** 与 **旋钮** 选项可以把画面翻转或反转旋钮方向，
+  以适配不同批次结构的 H。
+- **扫频点数：** 每次扫频 101 点（天线检查、驻波比曲线、线缆检查、同轴电缆
+  测试、校准），与 H 上的原厂固件相同；H4 版本为 201 点。调谐模式则始终测量
+  单个频率。
+- **功能：** DipStick Lite 基本已经功能完整。H 的芯片空间基本用满
+  （96 KB 中只剩约 6 KB），因此 Lite 之后只会有问题修复和小幅调整。
+  新功能先做进 H4 版本，只有装得下才会移植到 Lite。H4 的余量还很充裕。
 
-## Other hardware: NanoVNA-F V2 (experimental)
+## 其他硬件：NanoVNA-F V2（实验性）
 
-Have a SYSJOINT **NanoVNA-F V2** (4.3" screen, up to 3 GHz)? A port is under way
-in [`NANOVNA_F_V2/`](NANOVNA_F_V2/): DipStick as its own firmware for that board,
-installed through the unit's own update drive. The current experimental build,
-**V0.17**, is a pre-release on the Releases page. There are two files: Rev.D
-boards take `NanoVNA-FV2_DipStick-V0.17.bin`, Rev.C boards take
-`NanoVNA-FV2-RevC_DipStick-V0.17.bin` (the stock firmware's About screen shows
-which you have on its Hardware line). Rename the file to `update.bin` and copy it to the
-update drive. F V2 units are built with several different LCD panels: check the
-screen ID note in its README before you install. Its README has the full install steps, how to go back to the stock
-firmware, and what is known about the hardware.
+你有 SYSJOINT **NanoVNA-F V2**（4.3 寸屏，最高 3 GHz）吗？
+[`NANOVNA_F_V2/`](NANOVNA_F_V2/) 目录下正在移植：把 DipStick 作为该板子独立的
+固件，通过机器自带的更新盘安装。当前实验版本为 **V0.22**（本分支同时包含
+Rev.C 的时钟/中频/合成器与 GPIO 修复）。有两个文件：Rev.D 板用
+`NanoVNA-FV2_DipStick-V0.22.bin`，Rev.C 板用
+`NanoVNA-FV2-RevC_DipStick-V0.22.bin`（原厂固件的 About 界面的 Hardware 一行
+会显示你是哪一种）。把文件改名为 `update.bin` 并复制到更新盘。
+F V2 采用多种不同的 LCD 面板，安装前请先看其 README 里的屏幕 ID 说明。
+该 README 有完整的安装步骤、如何刷回原厂固件，以及已知的硬件问题。
 
-**User manual:** [DipStick for NanoVNA-F V2 User Manual (PDF)](doc/DipStick-FV2-User-Manual.pdf).
+**中文界面（ZH=1）：** 在编译时加上 `ZH=1` 即可生成中文界面固件，例如
+`make -C NANOVNA_F_V2 REVC=1 ZH=1`，输出
+`NanoVNA-FV2-RevC_DipStick-V0.22-zh.bin`。Rev.D 则是
+`make -C NANOVNA_F_V2 ZH=1`。界面文字来自 `vna_modules/dt_ui.c`、
+`dt_screens.c` 和 `NANOVNA_F_V2/dipstick.c` 中的 `TR("English", "中文")`；
+修改任何文字后需要重新生成 CJK 字形表（详见 `NANOVNA_F_V2/README.md`）。
 
-**NanoVNA-F V3:** there is an experimental build for it,
-`NanoVNA-FV3_DipStick-V0.2.bin`, as a pre-release. Nobody on the project has a
-V3: it was written from what the V3's stock firmware sends to its chips and
-checked against that firmware in an emulator. The first build, V0.1, has run on
-one real V3 (a Rev.B board with MAX-type synthesizers, screen ID 008000, tested
-by anribeson): the screen and touch work, it calibrates, it read known antennas
-and a 50 ohm load correctly, and going back to the stock firmware worked.
-V0.2 has also run on a Rev.D board with LMX-type synthesizers (tested by DirtyOptics): calibration, Antenna Check, Multi-band Scan and Cable Check worked. If you own a V3 and
-are willing to test, read [the V3 section of the port's README](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) first.
+**用户手册：** [DipStick for NanoVNA-F V2 用户手册（PDF）](doc/DipStick-FV2-User-Manual.pdf)。
 
-The F V2 ships with closed firmware. It most likely should have been open source
-from the start: the NanoVNA-F before it ran a FreeRTOS version of edy555's GPL
-NanoVNA firmware, and that source [was published](https://github.com/flyoob/NanoVNA-F).
-Anyway, now it has open firmware: this port, along with everything we learned
-about the board.
+**NanoVNA-F V3：** 也有实验版本 `NanoVNA-FV3_DipStick-V0.2.bin`，以预发布形式提供。
+项目组里没有人拥有 V3：它依据 V3 原厂固件与芯片通信的内容编写，并在模拟器中
+与原厂固件比对验证。第一个版本 V0.1 已在真机上运行过（一块 Rev.B 板、
+MAX 型合成器、屏幕 ID 008000，由 anribeson 测试）：屏幕与触摸正常，可以校准，
+读已知天线和 50 欧姆负载结果正确，刷回原厂固件也正常。
+V0.2 也已在使用 LMX 型合成器的 Rev.D 板（DirtyOptics 测试）上运行：校准、
+天线检查、多频段扫描和线缆检查均正常。如果你拥有 V3 并且愿意测试，
+请先阅读[该移植说明的 V3 章节](NANOVNA_F_V2/README.md#nanovna-f-v3实验版本)。
 
-## Other hardware: the original NanoVNA-F (experimental)
+F V2 出厂时是封闭固件。它当初很可能就应该开源：在它之前的 NanoVNA-F 上运行的是
+edy555 的 GPL NanoVNA 固件的 FreeRTOS 版本，而那份源码
+[已经公开](https://github.com/flyoob/NanoVNA-F)。总之现在它有开源固件了：
+就是本移植，以及我们对该硬件所了解的一切。
 
-Have the **original NanoVNA-F** (the 4.3" unit by BH5HNU / Deepelec, also sold as the
-**DeepVNA 101**)? It has its own DipStick build, **V0.1**, a pre-release on the
-[Releases](../../releases) page: `NanoVNA-F_DipStick-V0.1.bin`. It has the same screens as
-the F V2 build and covers 50 kHz to 1.3 GHz. It is **not** for the NanoVNA-F V2 or V3.
+## 其他硬件：初代 NanoVNA-F（实验性）
 
-Nobody on the project owns one, so it was built from the maker's published source
-([flyoob/NanoVNA-F](https://github.com/flyoob/NanoVNA-F), GPL v3) and tested by its owners.
-On the first day it ran on six units, hardware 2.3, 3.1 and 3.2: calibration, a 50 ohm
-load, and antennas compared against a RigExpert, another NanoVNA and the stock firmware
-(tested by bazatheman0, rioent, R1ch1e-Lee, N7SIX, Flying-Pit and dylanmc, issue #52).
-Hardware 2.2 has not been tried. There is no USB link to PC programs yet.
+你拥有 **初代 NanoVNA-F**（BH5HNU / Deepelec 的 4.3 寸机器，也叫
+**DeepVNA 101**）吗？它有独立的 DipStick 版本 **V0.1**，以预发布形式放在
+[Releases](../../releases) 页面：`NanoVNA-F_DipStick-V0.1.bin`。
+界面与 F V2 版本相同，覆盖 50 kHz 到 1.3 GHz。它**不适用**于
+NanoVNA-F V2 或 V3。
 
-Install it like the F V2 build: rename the file to `update.bin`, hold the middle key while
-switching on, copy it to the drive that appears. Details and how to go back to stock:
-[NANOVNA_F/README.md](NANOVNA_F/README.md).
+项目组里没有人拥有该机器，因此它是依据厂商公开的源码
+（[flyoob/NanoVNA-F](https://github.com/flyoob/NanoVNA-F)，GPL v3）编译的，
+并由机主们测试。发布当天就有六台机器跑了起来，硬件版本 2.3、3.1 和 3.2：
+校准、50 欧姆负载，以及与 RigExpert、另一台 NanoVNA 和原厂固件的对比
+（由 bazatheman0、rioent、R1ch1e-Lee、N7SIX、Flying-Pit 和 dylanmc 测试，
+见 issue #52）。硬件 2.2 尚未试过。目前还没有连接 PC 程序的 USB 链路。
 
-## Other hardware: NanoVNA V2_2 (unofficial port)
+安装方式与 F V2 版本相同：把文件改名为 `update.bin`，开机时按住中键，
+复制到出现的那个盘里。详情以及刷回原厂的方法见
+[NANOVNA_F/README.md](NANOVNA_F/README.md)。
 
-Have a **NanoVNA V2_2** (for example the Zeenko SAA-2N, 4" screen, up to 3 GHz)?
-**ukbodypilot** has ported DipStick to it, running on the open NanoVNA V2
-firmware: [ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick).
-It uses the same DipStick screens through the `DT_V2` build option in this repo,
-so it follows DipStick's releases. It's an unofficial port: download it, and
-report its bugs, there, not here.
+## 其他硬件：NanoVNA V2_2（非官方移植）
 
-## Features
+你拥有 **NanoVNA V2_2**（例如 Zeenko SAA-2N，4 寸屏，最高 3 GHz）吗？
+**ukbodypilot** 已把 DipStick 移植到它上面，运行在开源的 NanoVNA V2 固件上：
+[ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick)。
+它通过本仓库中的 `DT_V2` 编译选项使用与 DipStick 相同的界面代码，
+因此跟随 DipStick 的发布节奏。这是非官方移植：请到那边下载并反馈问题。
 
-- **Portrait, ports on top**, like a handheld analyzer. Big, smooth text
-  (Atkinson Hyperlegible) that's easy to read at arm's length.
-- **Calibration wizard**: an arrow points at PORT 1, then OPEN, SHORT, LOAD.
-  If you attach the wrong part it tells you ("That reads like an OPEN").
-  Calibrations are saved by range: HF all bands, VHF/UHF, LoRa/33cm, or one band.
-- **Antenna Check**: large SWR at your target frequency with a five-square rating,
-  the best SWR and where it is (flagged when the dip is past the sweep edge),
-  impedance at the target, 2:1 bandwidth, SWR at both band edges, and a
-  **lengthen / shorten** hint. **MODE** (tap it or push the jog) moves the
-  target to the CW, digital, SSB, AM or FM part of the band plan for your
-  ITU region (Settings → ITU region).
-- **Band presets**: 160m to 23cm, LoRa 433/868/915, Airband, MURS, Marine,
-  GMRS/FRS and CB. Each shows which saved calibration covers it.
-- **Band ▲ / ▼**: the arrow keys either side of BAND in Antenna Check step to
-  the next band (30m → 20m, 10m → 6m), no menus.
-- **Charts**: SWR, Smith (with the 2:1 circle) and R + jX across the band, with
-  a marker you move with the jog or a tap: frequency, SWR, impedance and
-  return loss at the marker.
-- **Cable Check**: coax length (feet or metres, from the coax type's velocity
-  factor: pick a cable from the list, or type your own), loss on the band you're using, a loss table for every band from
-  160m to 70cm plus LoRa 868 and 915 (with a LoRa calibration), also per
-  100 ft / 100 m, and whether the far end is open or
-  shorted, with the distance to a short.
-- **Coax Test**: a cable's impedance (Z0), measured with the far end open and
-  then shorted (Z0 = square root of Z open x Z short, so no length or VF
-  needed). Enter the real length and it also works out the velocity factor;
-  USE VF saves it as Cable Check's custom VF. Handy for unmarked coax and
-  home-made transmission lines.
-- **Multi-band scan**: best SWR and frequency in every band of a group, for
-  multiband antennas, each with a rating of up to five squares.
-- **Tune Mode**: one frequency, live. Big SWR with a five-square rating, impedance, series L or C, return
-  loss, |Z|, phase and Q, and an SWR meter with a best-seen mark, for adjusting a tuner, a whip or
-  a matching network. Jog or the - / + keys move the frequency, or press FREQ
-  to type one in (e.g. 14.074 MHz).
-- **SD card backup** (H4 hardware 4.3 and later): Settings > Back up to SD saves
-  every calibration to the card's `DIPSTICK` folder; Restore from SD brings them
-  back. With nothing calibrated, DipStick loads them from the card on first start.
-- **Saved Results**: SAVE a reading in Antenna Check (the newest 10 are kept),
-  then COMPARE draws it under a live sweep of the same band: before and after
-  a trim, a storm or a new feedline.
-- **Starter calibrations built in** (HF, VHF/UHF, LoRa/33cm), so a freshly
-  flashed H4 measures straight away. They are approximate and say STARTER;
-  calibrating a range with your own kit replaces its starter. (Before DT-1.03
-  they had OPEN and SHORT swapped; see the changelog. Always do your own.)
-- **Help pages**: tap a screen title with a **?** for what the screen does.
-- **75 Ω reference** (Settings) for TV coax and 75 Ω antennas.
-- Powers up on the **last band you used**.
-- **Five themes**: DT (black and yellow), Night red, Daylight, Phosphor green,
-  Colorblind-safe. Plus brightness, screen orientation, jog direction, touch
-  calibration, generator chip and firmware update mode in Settings.
-- Warns when nothing is connected, when the response is flat (dummy load or
-  lossy coax), and when there is no calibration.
-- A small easter egg, hidden on the About screen.
+## 功能特性
 
-## Install
+- **竖屏、端口朝上**，就像一台手持分析仪。字体大而平滑
+  （Atkinson Hyperlegible），在臂展距离内也容易看清。
+- **校准向导**：箭头先指向 PORT 1，再依次指向 OPEN、SHORT、LOAD。
+  如果接错了校准件，它会提示（“这读起来像 OPEN”）。
+  校准结果按频段范围保存：HF 全频段、VHF/UHF、LoRa/33cm 或单个频段。
+- **天线检查**：大字号显示目标频率的驻波比，并给出五格评分；
+  显示最佳驻波比及其所在位置（扫频边缘之外会标出），
+  目标频点处的阻抗、2:1 带宽、频段两端的驻波比，以及
+  **加长 / 缩短** 提示。**MODE**（点按或按旋钮）可把目标频率切换到
+  你所在 ITU 频段规划中的 CW、数字、SSB、AM 或 FM 部分
+  （设置 → ITU 区域）。
+- **频段预设**：160m 到 23cm，以及 LoRa 433/868/915、航空频段、MURS、
+  海用、GMRS/FRS 和 CB。每个频段都会显示它由哪份已保存的校准覆盖。
+- **▲ / ▼ 频段键**：天线检查界面中 BAND 两侧的方向键可直接跳到相邻频段
+  （30m → 20m，10m → 6m），无需进菜单。
+- **曲线图**：频段内的驻波比、史密斯圆图（含 2:1 圆）、R + jX 曲线，
+  标记点可用旋钮或触摸移动：显示标记处的频率、驻波比、阻抗和回波损耗。
+- **线缆检查**：同轴电缆长度（英尺或米，依据所选电缆类型的速度因子：
+  可从列表中选择，也可自行输入）、当前频段上的损耗、
+  从 160m 到 70cm 每个频段（另加 LoRa 868 和 915，需有 LoRa 校准）的损耗表、
+  每 100 英尺 / 100 米的损耗，以及远端是开路还是短路，
+  并给出到短路段的距离。
+- **同轴电缆测试**：测量电缆的特性阻抗（Z0），远端先开路再短路
+  （Z0 = 开路阻抗与短路阻抗乘积的平方根，因此不需要长度和速度因子）。
+  填入实际长度后还会算出速度因子；按 USE VF 可将其保存为线缆检查中的
+  自定义速度因子。对无标识同轴电缆和自制传输线很方便。
+- **多频段扫描**：给出某一组频段中每个频段的最佳驻波比与对应频率，
+  适用于多频段天线，每个频段最多五格评分。
+- **调谐模式**：单频点实时测量。大字号驻波比与五格评分、阻抗、串联 L 或 C、
+  回波损耗、|Z|、相位与 Q 值，还有带最佳值标记的驻波比表，
+  便于调整天调、鞭状天线或匹配网络。转动旋钮或按 - / + 键改变频率，
+  也可按 FREQ 直接输入（例如 14.074 MHz）。
+- **SD 卡备份**（H4 硬件 4.3 及更新版本）：设置 → 备份到 SD 会把全部校准数据
+  保存到卡上的 `DIPSTICK` 文件夹；“从 SD 恢复”可再取回。什么都没校准时，
+  DipStick 首次启动会从卡中载入。
+- **测量结果保存**：在天线检查中按 SAVE 保存读数（保留最近 10 条），
+  再按 COMPARE 可把保存值叠加在同频段的实时扫频曲线下方，
+  便于对比调谐前后、雷雨之后或更换馈线前后的变化。
+- **内置出厂校准**（HF、VHF/UHF、LoRa/33cm），刷好 H4 后可直接测量。
+  这些校准是近似值，并标注为 STARTER；用你自己的校准件校准某个频段后，
+  该频段的出厂校准即被替换。（DT-1.03 之前 OPEN 与 SHORT 是反的，
+  详见更新日志。请始终自行校准。）
+- **帮助页面**：点按带 **?** 的界面标题即可查看该界面的说明。
+- **75 Ω 参考阻抗**（设置中），用于电视同轴和 75 Ω 天线。
+- 开机时自动进入**上次使用的频段**。
+- **五套主题**：DT（黑黄配色）、夜间红、日光白、磷光绿、色盲友好，
+  另有亮度、屏幕方向、旋钮方向、触摸校准、发生器芯片和固件更新模式等设置项。
+- 在未接任何设备、响应曲线过于平坦（假负载或损耗过大的同轴）以及没有校准
+  数据时给出提示。
+- About 界面上藏了一个彩蛋。
 
-Hardware: **NanoVNA-H4** (STM32F303, 4" screen). For the 2.8" NanoVNA-H, see
-*DipStick Lite* above.
+## 安装
 
-Flashing can't damage an H4: the update (DFU) mode is built into the chip and
-can't be erased, so a flash that goes wrong is always recoverable (see
-*If it won't start* below). DipStick is a test release and, like any
-third-party firmware, you install it **at your own risk**.
+硬件：**NanoVNA-H4**（STM32F303，4 寸屏）。2.8 寸的 NanoVNA-H 请见上面的
+*DipStick Lite*。
 
-**Before you start**
+刷固件不会损坏 H4：更新（DFU）模式固化在芯片里，无法被擦除，
+所以刷坏了也总能救回来（见下面的*无法开机时怎么办*）。
+DipStick 属于测试版本，和任何第三方固件一样，**安装风险由你自己承担**。
 
-1. Download `NanoVNA-H4_DT-x.y.bin` from [Releases](../../releases). Check its
-   SHA-256 against the one on the release page, and make sure it is the **H4**
-   file (the NanoVNA-H file gives an H4 a blank screen).
-2. Charge the H4 and use a good USB data cable. Don't unplug it while flashing.
-   Not sure the cable carries data? Plug the unit in while it is running
-   normally and look for a new serial port. Nothing new means a charge-only cable.
-   - Windows: a new COM port in Device Manager → Ports.
-   - Mac: `ls /dev/cu.usbmodem*`
-   - Linux: `ls /dev/ttyACM*`
-3. Put the H4 in update (DFU) mode. The screen stays dark.
-   - From DipStick: Settings → Firmware update (press twice).
-   - From the stock firmware, for a first install: CONFIG → EXPERT SETTINGS →
-     DFU → RESET AND ENTER DFU.
-   - Or hold the jog button in while switching on.
-   - Or, with it plugged in and running, open its serial port in a terminal
-     program (for example `screen /dev/cu.usbmodem*` on a Mac) and type
-     `reset dfu`, then Enter. This works from stock NanoVNA-D and from DipStick.
+**开始之前**
 
-**Choose a flashing tool**
+1. 从 [Releases](../../releases) 下载 `NanoVNA-H4_DT-x.y.bin`。
+   用发布页面上的 SHA-256 校验文件完整性，并确认它是 **H4** 的文件
+   （把 NanoVNA-H 的文件刷到 H4 上会白屏）。
+2. 给 H4 充电，并使用质量可靠的 USB 数据线。刷写过程中不要拔线。
+   不确定线是否支持数据？让机器正常运行时插上电脑，看看有没有新的串口出现。
+   没有新设备就说明是只充电的线。
+   - Windows：设备管理器 → 端口 中出现新的 COM 口。
+   - Mac：`ls /dev/cu.usbmodem*`
+   - Linux：`ls /dev/ttyACM*`
+3. 让 H4 进入更新（DFU）模式，此时屏幕保持熄灭。
+   - 在 DipStick 中：设置 → 固件更新（连按两次）。
+   - 从原厂固件首次安装：CONFIG → EXPERT SETTINGS → DFU → RESET AND ENTER DFU。
+   - 或开机时按住旋钮。
+   - 或在机器插着电正常运行时，用终端程序打开它的串口
+     （Mac 上例如 `screen /dev/cu.usbmodem*`），输入 `reset dfu` 后回车。
+     该方法在原厂 NanoVNA-D 和 DipStick 上都有效。
+
+**选择刷写工具**
 
 | | dfu-util | STM32CubeProgrammer |
 |---|---|---|
-| Runs on | Linux, Mac, Windows | Windows, Mac, Linux |
-| Works on | every H4 | only H4s that show **256 KB** (see step 2) |
-| How | three commands | point and click |
+| 运行环境 | Linux、Mac、Windows | Windows、Mac、Linux |
+| 适用范围 | 所有 H4 | 仅显示 **256 KB** 的 H4（见第 2 步） |
+| 操作方式 | 三条命令 | 图形界面点选 |
 
-Not sure? Use dfu-util: it works on every H4, and you don't need to know
-whether yours is a 128 KB or a 256 KB unit.
+不确定就用 dfu-util：它适用于所有 H4，你也不必关心自己的机器是 128 KB 还是 256 KB。
 
 **dfu-util**
 
-1. Install it:
-   - **Linux**: `sudo apt install dfu-util` (Debian, Ubuntu, Raspberry Pi OS),
-     `sudo dnf install dfu-util` (Fedora) or `sudo pacman -S dfu-util` (Arch).
-   - **Mac**: `brew install dfu-util`.
-   - **Windows**: unpack the
-     [dfu-util binaries](https://dfu-util.sourceforge.net/releases/dfu-util-0.11-binaries.tar.xz)
-     (7-Zip opens `.tar.xz`) and run the commands below in its `win64` folder.
-2. With the H4 in update mode, check that dfu-util sees it:
+1. 安装：
+   - **Linux**：`sudo apt install dfu-util`（Debian、Ubuntu、Raspberry Pi OS）、
+     `sudo dnf install dfu-util`（Fedora）或 `sudo pacman -S dfu-util`（Arch）。
+   - **Mac**：`brew install dfu-util`。
+   - **Windows**：解压
+     [dfu-util 二进制包](https://dfu-util.sourceforge.net/releases/dfu-util-0.11-binaries.tar.xz)
+     （用 7-Zip 打开 `.tar.xz`），在其 `win64` 目录下执行下面的命令。
+2. H4 处于更新模式时，确认 dfu-util 能看到它：
    ```
    dfu-util -l
    ```
-   It should list a device `[0483:df11]`. If it doesn't:
-   - **Linux**: if it lists the device but can't open it (`LIBUSB_ERROR_ACCESS`
-     or a permission error), put `sudo` in front of this command and the two
-     below.
-   - **Windows**: install the WinUSB driver for "STM32 BOOTLOADER" with
-     [Zadig](https://zadig.akeo.ie/), then try again.
-   - **Any system**: check the cable carries data and the screen is dark
-     (update mode).
-3. Back up (firmware, settings and calibrations):
+   列表中应出现设备 `[0483:df11]`。如果没有：
+   - **Linux**：若能列出设备却打不开（`LIBUSB_ERROR_ACCESS` 或权限错误），
+     请在下面两条命令前加上 `sudo`。
+   - **Windows**：用 [Zadig](https://zadig.akeo.ie/) 为
+     “STM32 BOOTLOADER” 安装 WinUSB 驱动，然后重试。
+   - **所有系统**：检查数据线是否支持数据传输、屏幕是否已熄灭（更新模式）。
+3. 备份（固件、设置和校准数据）：
    ```
    dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U h4-backup.bin
    ```
-4. Flash:
+4. 刷写：
    ```
    dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H4_DT-x.y.bin
    ```
-   On a Mac, dfu-util can stop at `Transitioning to dfuMANIFEST state` and not
-   return. If it shows `File downloaded successfully` and the screen has come
-   back on, the flash is done: press Ctrl-C.
+   在 Mac 上，dfu-util 有时会停在 `Transitioning to dfuMANIFEST state` 不再返回。
+   如果显示 `File downloaded successfully` 且屏幕重新亮起，说明刷写已完成：
+   按 Ctrl-C 结束。
 
-**STM32CubeProgrammer** (free from ST)
+**STM32CubeProgrammer**（ST 免费提供）
 
-1. Choose **USB**, then **Connect**.
-2. Look at **Target information → NVM size**:
-   - **256 KB**: carry on below.
-   - **128 KB**: stop here and use dfu-util instead. CubeProgrammer won't write
-     DipStick on these (*"Operation exceeds memory limits"*), and may not back
-     up your calibrations either. See *128 KB units* below.
-3. **Back up**: on the Device memory tab, address `0x08000000`, size `0x40000`
-   (256 KB), **Read**, then **Save as** `h4-backup.bin`.
-4. **Erasing & Programming**: the `.bin`, start address `0x08000000`,
-   **Start Programming**. Leave "Full chip erase" unticked (it wipes your
-   calibrations), and never change the **Option bytes** (that can lock the chip).
+1. 选择 **USB**，然后 **Connect**。
+2. 查看 **Target information → NVM size**：
+   - **256 KB**：继续往下做。
+   - **128 KB**：停在这里，改用 dfu-util。CubeProgrammer 在这类机器上无法写入
+     DipStick（提示 *“Operation exceeds memory limits”*），备份校准数据也可能不成功。
+     见下面的 *128 KB 机器*。
+3. **备份**：在 Device memory 标签页，地址填 `0x08000000`，大小填 `0x40000`
+   （256 KB），点 **Read**，然后 **Save as** 为 `h4-backup.bin`。
+4. **Erasing & Programming**：选择 `.bin` 文件，起始地址 `0x08000000`，
+   点 **Start Programming**。不要勾选 “Full chip erase”（会擦掉校准数据），
+   也绝不要改动 **Option bytes**（可能导致芯片被锁死）。
 
-**After flashing**: switch it off and on. Check Settings → Generator chip
-matches your H4's oscillator chip; updates can reset it. Most new units are
-MS5351; hardware version **4.4_ZK** (on the back label) is **SWC5351**.
+**刷完之后**：关机再开机。检查设置 → 发生器芯片是否与你的 H4 上的振荡器芯片
+一致；刷写可能把它复位。多数新机器是 MS5351；硬件版本 **4.4_ZK**
+（背面标签）是 **SWC5351**。
 
-### 128 KB units
+### 128 KB 机器
 
-The H4's chip comes in a 128 KB and a 256 KB version made from the same silicon;
-ST only guarantees the first 128 KB on the cheaper one. Every H4 build, stock
-NanoVNA-D included, uses the full 256 KB (settings and calibrations live at the
-top of it), so these units already rely on that memory, and they normally work.
-STM32CubeProgrammer shows which one you have, and it is the only tool that
-cares: dfu-util flashes both the same way, so with dfu-util you don't need to know.
-DipStick has been tested on 256 KB units; on a unit that reports 128 KB it is
-**at your own risk**. One 128 KB unit has been reported to lose its
-calibrations when switched off (issue #34): DipStick checks every save, and
-tells you on the Calibrated screen when the flash did not keep it. If yours
-does this, please add your hardware version to that issue.
+H4 的芯片有 128 KB 和 256 KB 两种版本，二者出自同一片硅片；ST 只为便宜的
+那一版保证前 128 KB。所有 H4 固件（包括原厂 NanoVNA-D）都用满了整个 256 KB
+（设置和校准数据位于高端地址），所以这类机器实际上已经在依赖这部分空间，
+通常也能正常工作。STM32CubeProgrammer 会显示你的是哪一种，而它是唯一在意此事的
+工具：dfu-util 对两种机器的刷写方式完全相同，所以用 dfu-util 时你不必关心。
+DipStick 已在 256 KB 机器上测试通过；在报告 128 KB 的机器上使用属于
+**自担风险**。目前有一台 128 KB 机器被反馈在关机时丢失校准数据（issue #34）：
+DipStick 会检查每次保存，并在“已校准”界面上提示写入未成功。
+如果你的机器也这样，请在那个 issue 中补充你的硬件版本。
 
-### If it won't start
+### 无法开机时怎么办
 
-Hold the jog button in while switching it on: the screen stays dark and the H4
-is in update mode. Flash your backup (`h4-backup.bin`, the same way you flash
-DipStick), DipStick again, or the H4 file from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
+开机时按住旋钮：屏幕保持熄灭，H4 会进入更新模式。此时可以刷入你的备份
+（`h4-backup.bin`，刷法与刷 DipStick 相同）、再次刷入 DipStick，
+或从 [NanoVNA-D 发布页](https://github.com/DiSlord/NanoVNA-D/releases)
+下载 H4 用的文件。
 
-### Do I need to load calibrations?
+### 需要导入校准数据吗？
 
-No: you can measure straight away. What you start with depends on what was
-already there:
+不需要：可以直接开始测量。初始状态取决于之前机器里已有的内容：
 
-| Your H4 before installing | What DipStick does on first start | Shown as |
+| 安装前的 H4 状态 | DipStick 首次启动时的行为 | 界面显示 |
 |---|---|---|
-| Already running DipStick 0.8 or later | Keeps your calibrations | your ranges |
-| Stock firmware or DipStick 0.6, with a calibration saved (most new H4s ship with one) | Imports it once | **IMPORTED** |
-| An SD card with a `DIPSTICK` folder of `.CAL` files in it | Loads them, if nothing else was found | **FROM SD** |
-| Any range still without one (HF, VHF/UHF, LoRa/33cm) | Uses the built-in starter for it | **STARTER** |
+| 已经运行 DipStick 0.8 或更新版本 | 保留你的校准数据 | 你的频段范围 |
+| 原厂固件或 DipStick 0.6，且已保存校准（多数新 H4 出厂即带一份） | 导入一次 | **IMPORTED** |
+| SD 卡上有含 `.CAL` 文件的 `DIPSTICK` 文件夹 | 若未找到其他数据则从中载入 | **FROM SD** |
+| 某些频段范围仍无校准（HF、VHF/UHF、LoRa/33cm） | 使用该范围的内置出厂校准 | **STARTER** |
 
-Bands outside those ranges (23cm) show **NO CAL** until you calibrate them:
-that is normal, not a fault. Press **CAL** on the band (or Main menu →
-Calibrate) and follow the arrow: OPEN, SHORT, LOAD with the kit that came with
-the H4. About a minute per range, and every band in the range is then ready.
+这些范围之外（23cm）的频段会显示 **NO CAL**，直到你自行校准：
+这是正常现象，不是故障。在该频段上按 **CAL**（或主菜单 → 校准），
+按箭头指示依次使用 H4 原配校准件完成 OPEN、SHORT、LOAD。
+每个频段范围约一分钟，之后该范围内的所有频段都可直接使用。
 
-STARTER, IMPORTED and FROM SD calibrations come from another unit (or the
-factory's full-range one): they work, but are rough. For the best readings, calibrate each range
-you use with your own kit and cables. Then **Settings → Back up to SD** keeps a
-copy on the card.
+STARTER、IMPORTED 和 FROM SD 的校准数据来自其他机器（或工厂的全范围校准）：
+它们是可用的，但比较粗糙。想要最准确的读数，请用你自己的校准件和线缆
+逐个频段范围校准。之后按 **设置 → 备份到 SD** 可以在卡上留一份副本。
 
-Keep your calibrations when flashing: use the `dfu-util` command above as it
-is, or don't tick "Full chip erase" in STM32CubeProgrammer.
+刷写时保住校准数据：照用上面的 `dfu-util` 命令，或在 STM32CubeProgrammer 中
+不要勾选 “Full chip erase”。
 
-To go back to stock, flash your backup or the H4 file from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
+刷回原厂固件：刷入你的备份，或从
+[NanoVNA-D 发布页](https://github.com/DiSlord/NanoVNA-D/releases) 下载 H4 文件。
 
-**What's different from stock in the H4 build:** from DT-1.0 there is no
-Classic Mode: the NanoVNA-D graph screens, menus and keypads are not built, and
-DipStick draws everything (that freed about 30 KB for the features above).
-Sweeps go up to 201 points instead of 401 (plenty for antennas; Multi-band Scan
-uses 51 per band, Tune Mode one frequency), and the serial
-console on the internal header pins is off. USB is unchanged, so PC programs
-like NanoVNA-Saver and NanoVNA-App connect as usual and can still drive full
-sweeps. For the stock screens or 401-point lab work, flash stock NanoVNA-D.
+**H4 版本与原厂固件的区别：** 从 DT-1.0 起不再有经典模式：
+NanoVNA-D 的图形界面、菜单和键盘没有被编入，DipStick 自行绘制全部界面
+（这腾出了大约 30 KB 空间用于上述功能）。扫频点数由 401 降为 201
+（对天线测量足够；多频段扫描每个频段 51 点，调谐模式为单频点），
+内部排针上的串口控制台被关闭。USB 不变，因此 NanoVNA-Saver、
+NanoVNA-App 等 PC 程序照常连接，仍可驱动完整扫频。
+若需要原厂界面或 401 点的实验室级测量，请刷回原厂 NanoVNA-D。
 
-## Quick start
+## 快速上手
 
-1. **Main menu → Calibrate → HF all bands.** Follow the arrow: OPEN, SHORT,
-   LOAD on PORT 1 (top right with the ports facing up). About a minute, once.
-   (You can skip this at first: the STARTER calibration gives rough readings.)
-2. **Antenna Check → BAND → HF → 20m.** Read the big number. The ▲ / ▼ keys
-   either side of BAND step to the next band.
-3. Turn the jog to move the target frequency, follow the SHORTEN / LENGTHEN
-   hint, sweep again.
+1. **主菜单 → 校准 → HF 全频段。** 按箭头指示依次在 PORT 1（端口朝上时的
+   右上口）完成 OPEN、SHORT、LOAD。每个频段范围约一次、一分钟。
+   （一开始可以先跳过：STARTER 校准给出的读数比较粗糙。）
+2. **天线检查 → BAND → HF → 20m。** 读那个大数字。BAND 两侧的 ▲ / ▼ 键
+   可以跳到相邻频段。
+3. 转动旋钮改变目标频率，按 SHORTEN / LENGTHEN 提示调整，然后重新扫频。
 
-Calibrate at the point where your antenna connects (the end of your cable or
-adapter). Redo it when you change cables or adapters.
+请在天线实际接入的位置进行校准（线缆或转接器的末端）。更换线缆或转接器后
+请重新校准。
 
-## Controls
+## 操作方式
 
-| | Jog up / down | Jog press | Jog long press |
+| | 旋钮上/下 | 按下旋钮 | 长按旋钮 |
 |---|---|---|---|
-| Lists | move selection | open | back |
-| Antenna Check | move target frequency | main menu | main menu |
-| Tune Mode | move frequency | next step size | main menu |
-| Frequency pad | | enter as MHz | back to Tune Mode |
-| Charts | move marker | next chart | main menu |
-| Cable Check | coax type | measure | main menu |
-| Help pages | | back | back |
+| 列表 | 移动选中项 | 打开 | 返回 |
+| 天线检查 | 移动目标频率 | 主菜单 | 主菜单 |
+| 调谐模式 | 改变频率 | 切换步进 | 主菜单 |
+| 频率输入框 | | 以 MHz 输入 | 返回调谐模式 |
+| 曲线图 | 移动标记 | 切换曲线 | 主菜单 |
+| 线缆检查 | 切换同轴类型 | 开始测量 | 主菜单 |
+| 帮助页面 | | 返回 | 返回 |
 
-Hold the jog up or down to keep moving; the longer you hold, the faster it
-goes. The soft keys along the bottom and the list rows also work by touch. In
-Antenna Check, tap the TARGET row to put the target back at the band center;
-on a chart, tap to put the marker there. Tap a title with a **?** for help.
-(Holding the jog *in* at power-on enters DFU update mode on the H4.)
+按住旋钮上/下可持续移动，按得越久速度越快。屏幕底部的软按键和列表行
+也支持触摸操作。在天线检查界面，点按 TARGET 行可把目标频率恢复到频段中心；
+在曲线图上点按可把标记移到该处。点按带 **?** 的标题可查看帮助。
+（H4 上开机时按住旋钮进入 DFU 更新模式。）
 
-## Building
+## 编译
 
 ```
-git clone https://github.com/HamRadioDude/NanoVNA-DipStick.git
+git clone https://github.com/BG7JAF/NanoVNA-DipStick.git
 cd NanoVNA-DipStick
-make TARGET=F303          # build/H4.bin  (DipStick, NanoVNA-H4)
-make TARGET=F072          # build/H.bin   (DipStick Lite, 2.8" NanoVNA-H)
+make TARGET=F303          # build/H4.bin  （DipStick，NanoVNA-H4）
+make TARGET=F072          # build/H.bin   （DipStick Lite，2.8 寸 NanoVNA-H）
 ```
-Needs `arm-none-eabi-gcc` (tested with 13.2). Run `make clean` between the two
-targets.
-With the unit in update mode, `make TARGET=F303 flash` (or `TARGET=F072`) writes
-the build with dfu-util.
+需要 `arm-none-eabi-gcc`（在 13.2 上测试通过）。两种目标之间切换前请执行
+`make clean`。
+机器处于更新模式时，`make TARGET=F303 flash`（或 `TARGET=F072`）会用 dfu-util
+写入编译产物。
 
-### Source map
+### 中文界面（ZH=1）
 
-| File | What it does |
+目前中文界面用于 **NanoVNA-F V2** 固件（H4 与 Lite 版本暂未提供中文构建）：
+
+```
+make -C NANOVNA_F_V2 ZH=1              # NanoVNA-FV2_DipStick-V0.22-zh.bin   (Rev.D)
+make -C NANOVNA_F_V2 REVC=1 ZH=1       # NanoVNA-FV2-RevC_DipStick-V0.22-zh.bin (Rev.C)
+```
+
+中文界面文字集中在 `vna_modules/dt_ui.c`、`vna_modules/dt_screens.c`、
+`vna_modules/dt_analyzer.c` 和 `NANOVNA_F_V2/dipstick.c` 的 `TR("English", "中文")`
+宏中；`-DDT_LANG_ZH` 开启后宏展开为中文，未开启时展开为英文。
+
+CJK 字形表 `NANOVNA_F_V2/dt_cjk.c` 由上述源码配合 Noto Sans SC
+（`fontwork/NotoSansSC.ttf`，SIL OFL 许可）生成，生成脚本为 `tools/dtfont_zh.py`，
+输出路径固定为 `NANOVNA_F_V2/dt_cjk.c`（在仓库根目录执行）。
+**改动任何界面文字后都要重新生成字形表**：
+
+```
+python3 tools/dtfont_zh.py vna_modules/dt_ui.c vna_modules/dt_screens.c \
+    vna_modules/dt_analyzer.c NANOVNA_F_V2/dipstick.c
+```
+
+脚本只渲染源码中实际出现过的汉字，所以先翻译文字，再重新生成即可。
+
+### 源码导览
+
+| 文件 | 作用 |
 |---|---|
-| `vna_modules/dt_ui.c` | Portrait interface: navigation, jog/touch input, calibration wizard, multi-band scan, Cable Check, help |
-| `vna_modules/dt_screens.c` | Draws each screen from a plain data model; themes |
-| `vna_modules/dt_gfx.c` | Display list rendered in strips, anti-aliased text |
-| `vna_modules/dt_analyzer.c` | SWR dip analysis, cable length / loss, 75 Ω reference, band presets, saved-calibration lookup |
-| `vna_modules/dt_plot.c` | What the H4 build keeps of `plot.c` (DipStick draws every screen) |
-| `vna_modules/dt_starter.c` | Built-in starter calibrations (generated data) |
-| `vna_modules/dt_fonts.c` | Generated font bitmaps (see `tools/dtfont.py`, `vna_modules/FONTS-LICENSE.md`) |
-| `vna_modules/dtl_ui.c` | DipStick Lite (NanoVNA-H): every screen, drawn with the stock LCD text and fill functions |
-| `tools/sim/dt_sim.c` | PC simulator: runs the real UI and analyzer code against a simulated antenna, cal parts, jog, touch and LCD |
+| `vna_modules/dt_ui.c` | 竖屏界面：导航、旋钮/触摸输入、校准向导、多频段扫描、线缆检查、帮助 |
+| `vna_modules/dt_screens.c` | 由纯数据模型绘制各界面；主题 |
+| `vna_modules/dt_gfx.c` | 按条带渲染显示列表，抗锯齿文字 |
+| `vna_modules/dt_analyzer.c` | 驻波比凹陷分析、线缆长度/损耗、75 Ω 参考、频段预设、已保存校准查找 |
+| `vna_modules/dt_plot.c` | H4 版本保留的 `plot.c` 部分（DipStick 自绘所有界面） |
+| `vna_modules/dt_starter.c` | 内置出厂校准数据（生成数据） |
+| `vna_modules/dt_fonts.c` | 生成的字体点阵（见 `tools/dtfont.py`、`vna_modules/FONTS-LICENSE.md`） |
+| `vna_modules/dtl_ui.c` | DipStick Lite（NanoVNA-H）：全部界面，使用原厂 LCD 文字与填充函数绘制 |
+| `tools/sim/dt_sim.c` | PC 模拟器：运行真实的界面与分析代码，模拟天线、校准件、旋钮、触摸和 LCD |
 
-### Testing on a PC
+### 在 PC 上测试
 
 ```
 cd tools/sim
@@ -433,114 +450,114 @@ gcc -O1 -w -I../.. -I../../vna_modules -o dt_sim dt_sim.c ../../vna_modules/dt_s
     ../../vna_modules/dt_gfx.c ../../vna_modules/dt_fonts.c -lm
 mkdir -p out && ./dt_sim
 ```
-It walks every screen and path (calibration with wrong parts, bands, multi-band
-scan, charts, a simulated coax for Cable Check, settings, help) and saves
-screenshots to `out/`.
+它会遍历每个界面和路径（接错校准件、频段、多频段扫描、曲线图、
+用于线缆检查的模拟同轴电缆、设置、帮助），并把截图保存到 `out/`。
 
-DipStick Lite has its own simulator, which also checks that a sweep redraws the
-screen in place without blanking it:
+DipStick Lite 有自己的模拟器，它还会检查一次扫频是否能在不黑屏的情况下
+原地重绘：
 ```
 cd tools/sim
 gcc -O1 -w -o dtl_sim dtl_sim.c -lm
 mkdir -p out_lite && ./dtl_sim
 ```
 
-## Thanks, RigExpert
+## 鸣谢 RigExpert
 
-RigExpert wrote a careful review of DipStick:
-[A close look at the DipStick firmware](https://rigexpert.com/news/a-poor-mans-rigexpert-a-close-look-at-the-dipstick-firmware-for-nanovna-h4-december-11-2026-%C2%B7-rigexpert-ukraine-dipstick-makes-the-nanovna-h4-much-easier-to-use-but-it-does-not-turn-it-i/).
-Thank you. Their main point is right: DipStick changes the screen, not the
-instrument. This project is not affiliated with RigExpert.
+RigExpert 为 DipStick 写了一篇细致的评测：
+[A close look at the DipStick firmware](https://rigexpert.com/news/a-poor-mans-rigexpert-a-close-look-at-the-dipstick-firmware-for-nanovna-h4-december-11-2026-%C2%B7-rigexpert-ukraine-dipstick-makes-the-nanovna-h4-much-easier-to-use-but-it-does-not-turn-it-i/)。
+感谢他们。他们指出的要点是对的：DipStick 改变的是界面，而不是仪器本身。
+本项目与 RigExpert 没有任何关联。
 
-## Credits and licenses
+## 致谢与许可
 
-- Firmware: GPL v3 or later, same as NanoVNA-D. See the source headers.
-- NanoVNA-D by DiSlord; original NanoVNA by edy555 (ttrftech).
-- Power-on band and CB / 23cm presets: ideas from
-  [NanoAnalyzer](https://github.com/pcpackrat/NanoAnalyzer) by pcpackrat.
+- 固件：GPL v3 或更高版本，与 NanoVNA-D 相同。参见源码头部。
+- NanoVNA-D 由 DiSlord 编写；原始 NanoVNA 由 edy555（ttrftech）编写。
+- 开机频段以及 CB / 23cm 预设的思路来自
+  [NanoAnalyzer](https://github.com/pcpackrat/NanoAnalyzer)（作者 pcpackrat）。
 
-### Contributors
+### 贡献者
 
-Thank you to everyone who has tested, reported and built DipStick.
+感谢每一位测试、反馈和参与开发 DipStick 的人。
 
-**Code and documents**
+**代码与文档**
 
-- **whelgeson**: the coax list and custom velocity factor in Cable Check
-  (PR #8), the dfu-util fix for "Operation exceeds memory limits" (issue #7), and
-  Antenna Check MODE targets with ITU region band plans (PR #12).
-- **ukbodypilot**: the NanoVNA V2_2 port, the `DT_V2` build option (PR #14) and
-  a port's own port picture (PR #21).
-- **ruchirguitar**: on Lite, HF Overview (PR #43), hold the jog to keep moving
-  (PR #41), the Power on setting (PR #42) and the hidden-row tap fix (PR #39);
-  and USB screenshots that came out scrambled in portrait (PR #40).
-- **raveofthewaves**: the calibration-screen overflow, found by running the
-  simulators under sanitizers (PR #38); Lite's test and size tools (PR #58),
-  smaller build (PR #59) and faster text drawing (PR #61); `touchcal` and
-  `touchtest` over USB (PR #60); and the `capture` hang reports (issue #80).
-- **olibob**: the NanoVNA-F V2 build for Rev.C units (PR #47) and the call sign
-  on its main menu (PR #55), both run on a Rev.C unit.
-- **tanganyika**: the UK 60m allocation for ITU Region 1 (PR #78), the main
-  menu's missing Coax Test note (PR #75), and one dfu-util section for every
-  system, with Linux steps (PR #81).
-- **Specter242**: the fix for PC programs freezing the H4 (pull request #35),
-  the board name that lets NanoVNA-Saver sweep Lite to 1.5 GHz (PR #36), and the
-  time limit on waiting for a touch to lift (from pull request #37).
-- **pid1**: on Lite, the Settings submenu (PR #98) and list keys that move a
-  page at a time (PR #96); finding, tracing and testing the `touch` and
-  `release` hang (issue #93); hardware runs of Lite 0.13 and 0.14; and install
-  and build fixes in this README (PRs #91, #92).
-- **bazatheman0, rioent, R1ch1e-Lee, N7SIX, Flying-Pit, dylanmc**: ran the original
-  NanoVNA-F hardware check and the first DipStick build for it on their own units,
-  within hours, with photos and comparisons (issue #52).
-- **chevybowtie**: ADS-B 978 and 1090 in Antenna Check, in the F V2 build from
-  V0.17 (from pull request #104).
-- **qetuo**: testing and issue reports (band arrows into uncalibrated bands,
-  button outlines on the dark themes, SWR at target as the main reading,
-  23cm calibration check) and generator chip research (PR #6).
+- **whelgeson**：线缆检查中的同轴电缆列表和自定义速度因子
+  （PR #8）、修复 “Operation exceeds memory limits” 的 dfu-util 用法
+  （issue #7）、按 ITU 区域频段规划设定天线检查 MODE 目标频率（PR #12）。
+- **ukbodypilot**：NanoVNA V2_2 移植、`DT_V2` 编译选项（PR #14），
+  以及移植版本自己的配图（PR #21）。
+- **ruchirguitar**：Lite 上的 HF 总览（PR #43）、长按旋钮持续移动（PR #41）、
+  开机频段设置（PR #42）和隐藏行点按修复（PR #39），
+  以及竖屏下错乱的 USB 截图（PR #40）。
+- **raveofthewaves**：用 Sanitizer 跑模拟器发现的校准界面溢出问题（PR #38）；
+  Lite 的测试与体积工具（PR #58）、更小的固件（PR #59）和更快的文字绘制
+  （PR #61）；通过 USB 的 `touchcal` 和 `touchtest`（PR #60）；
+  以及 `capture` 卡死的反馈（issue #80）。
+- **olibob**：面向 Rev.C 机器的 NanoVNA-F V2 固件（PR #47）和主菜单上的呼号
+  （PR #55），两者都在 Rev.C 机器上跑通。
+- **tanganyika**：ITU 第 1 区 60m 频段规划（PR #78）、主菜单补充 Coax Test
+  说明（PR #75），以及为每个系统分别补齐的 dfu-util 小节（含 Linux 步骤，
+  PR #81）。
+- **Specter242**：修复 PC 程序导致 H4 死机（pull request #35）、
+  让 NanoVNA-Saver 能把 Lite 扫到 1.5 GHz 的板型名称（PR #36），
+  以及等待触摸抬起的超时处理（来自 pull request #37）。
+- **pid1**：Lite 上的设置子菜单（PR #98）和按页移动的列表按键（PR #96）；
+  定位、跟踪并测试 `touch` 与 `release` 卡死问题（issue #93）；
+  Lite 0.13 与 0.14 的实机运行；以及本 README 中的安装与编译修正
+  （PR #91、#92）。
+- **bazatheman0、rioent、R1ch1e-Lee、N7SIX、Flying-Pit、dylanmc**：在自己的机器上
+  运行初代 NanoVNA-F 的硬件检查和首个 DipStick 版本，并在数小时内提交了
+  照片与对比结果（issue #52）。
+- **chevybowtie**：F V2 版本 V0.17 起在天线检查中加入 ADS-B 978 和 1090
+  （来自 pull request #104）。
+- **qetuo**：测试与问题反馈（频段方向键跳到未校准频段、深色主题下的按键描边、
+  以目标频点驻波比作为主读数、23cm 校准检查）以及发生器芯片研究（PR #6）。
 
-**Testing and reports**
+**测试与反馈**
 
-- **NickLD**: found and measured the LoRa/33cm calibration fault on a 2.8" H,
-  and confirmed the fix (issue #72).
-- **Damien0505**: found and traced the OPEN-step warning on units with a small
-  raw signal (issue #45).
-- **cbyrdmo**: ran DT-1.14 and DT-1.15 on a real H4 (issue #73).
-- **anribeson**: asked for the NanoVNA-F V3 port and was the first to run it on
-  a real V3 (issues #50, #53). **DirtyOptics**: the first V0.2 report, on a
-  Rev.D unit (issue #53).
-- **sorensandvold-spec**, **SergiuEpure** and **M0MBN**: NanoVNA-F V2 screen and
-  update reports, and tests on units with other screens and Rev.C boards
-  (issues #30, #33, #49).
-- **pelakuti**, **timborn** and **Steven80808**: working reports from other
-  units (issues #85, #82, #46).
-- **K7BUX**: NanoVNA-Saver failing on the H4 (issue #29).
-- **dtpoirot-git**: the touch calibration tap fault (issue #19) and macOS
-  install reports (issues #16 to #18, #57).
-- **Diaz-762**: the battery percentage on Lite (issue #15).
-- **Mesh Dealer Dave** (MeshedUpMeshHead): reporting the 128 KB flashing
-  problem with a clear log (issue #7).
-- **k2ece** and **ensjens**: reporting the upside-down touchscreen (issue #5).
-- **Kalib-KN4V**: reporting the upside-down screen on ST7789 NanoVNA-Hs (issue #9).
-- **coreymckay4433** (YouTube): the idea for Coax Test (impedance and velocity
-  factor of a cable).
-- **superLost2**: a DipStick Lite right-edge text-clipping regression check (PR #87).
+- **NickLD**：在 2.8 寸 H 上发现并测量了 LoRa/33cm 的校准故障，并确认了修复
+  （issue #72）。
+- **Damien0505**：发现并追踪了信号较弱的机器上 OPEN 步骤告警的原因
+  （issue #45）。
+- **cbyrdmo**：在真实 H4 上运行了 DT-1.14 与 DT-1.15（issue #73）。
+- **anribeson**：提出 NanoVNA-F V3 移植需求，并成为第一位在真实 V3 上运行它
+  的人（issues #50、#53）。**DirtyOptics**：在 Rev.D 机器上提交了首份 V0.2 报告
+  （issue #53）。
+- **sorensandvold-spec**、**SergiuEpure** 与 **M0MBN**：NanoVNA-F V2 的屏幕与
+  升级报告，以及在其他屏幕版本和 Rev.C 板上的测试
+  （issues #30、#33、#49）。
+- **pelakuti**、**timborn** 与 **Steven80808**：来自其他机器的可用性报告
+  （issues #85、#82、#46）。
+- **K7BUX**：NanoVNA-Saver 在 H4 上无法工作（issue #29）。
+- **dtpoirot-git**：触摸校准点按故障（issue #19）和 macOS 安装报告
+  （issues #16–#18、#57）。
+- **Diaz-762**：Lite 上的电池百分比（issue #15）。
+- **Mesh Dealer Dave**（MeshedUpMeshHead）：提供了清晰的日志，报告了 128 KB
+  刷写问题（issue #7）。
+- **k2ece** 与 **ensjens**：报告触摸屏上下颠倒（issue #5）。
+- **Kalib-KN4V**：报告 ST7789 NanoVNA-H 上的屏幕上下颠倒（issue #9）。
+- **coreymckay4433**（YouTube）：提出了同轴电缆测试（测量电缆阻抗与速度因子）
+  的想法。
+- **superLost2**：DipStick Lite 右侧文字裁切回归检查（PR #87）。
 
-Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+想参与开发？请看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-### Supporters
+### 支持者
 
-DipStick is free. Thanks to everyone who supports the channel on
-[Buy Me a Coffee](https://buymeacoffee.com/hamradiodude): you keep projects
-like this going.
+DipStick 免费提供。感谢每一位在
+[Buy Me a Coffee](https://buymeacoffee.com/hamradiodude) 上支持本频道的人：
+正是你们让这类项目得以持续。
 
-### Licenses and sources
+### 许可与来源
 
-- Text: Atkinson Hyperlegible by the Braille Institute (SIL Open Font
-  License 1.1), converted to bitmaps; Ohm sign from DejaVu Sans. See
-  `vna_modules/FONTS-LICENSE.md`.
-- Original NanoVNA-D README: [doc/README-NanoVNA-D.md](doc/README-NanoVNA-D.md).
+- 文字：Atkinson Hyperlegible（盲文研究院，SIL Open Font License 1.1），
+  转换为点阵；欧姆符号取自 DejaVu Sans。见
+  `vna_modules/FONTS-LICENSE.md`。
+- 中文界面字体：Noto Sans SC（SIL OFL），见
+  `fontwork/NotoSansSC.ttf` 与 `tools/dtfont_zh.py`。
+- NanoVNA-D 原版 README：[doc/README-NanoVNA-D.md](doc/README-NanoVNA-D.md)。
 
-Not affiliated with RigExpert or any analyzer maker. Use at your own risk;
-the NanoVNA puts out a very low-power signal and is not for transmitter power.
+与 RigExpert 或其他分析仪器厂商无任何关联。请自担风险；
+NanoVNA 输出的信号功率极低，不可用于发射功率。
 
 **Dude Tested** · 73
